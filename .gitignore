@@ -1,9 +1,13 @@
-# dependencies / build
+# Ignore node and build artifacts
 node_modules
 dist
+dist-ssr
 
-# env / secrets
-*.env
+# Ignore server secrets and local-only server files
 server/.env
-server/keys/
-secrets/
+server/secrets/
+server/private-keys.pem
+
+# Editor / OS
+.vscode/
+.DS_Store
