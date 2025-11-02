@@ -58,7 +58,7 @@ export default function Home() {
                 {/* About */}
                 <section className="xl:w-7xl mx-auto flex flex-row items-center justify-between gap-16 py-16">
                     <div className="w-1/2">
-                        <img className="w-full h-100 object-cover rounded-2xl" src="https://images.unsplash.com/photo-1581092335878-2d9ff86ca2bf?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxhZ3JpY3VsdHVyZSUyMHRlY2hub2xvZ3l8ZW58MXx8fHwxNzYxMTY1OTA3fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral" alt="" />
+                        <img className="w-full h-100 object-cover rounded-2xl shadow-2xl" src="https://images.unsplash.com/photo-1581092335878-2d9ff86ca2bf?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxhZ3JpY3VsdHVyZSUyMHRlY2hub2xvZ3l8ZW58MXx8fHwxNzYxMTY1OTA3fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral" alt="" />
                     </div>
                     <div className="w-1/2">
                         <h2 className="mb-6 text-4xl">AI-Powered Plant Disease Detection</h2>
