@@ -20,7 +20,7 @@ export default function Button(props) {
         props.buttonIcon ?
         <button onClick={handleNavigate}
             className={`inline-flex flex-row items-center gap-2 cursor-pointer px-4 h-10 rounded-lg transition-all ${props.textColor ? props.textColor : ""} ${props.bgColor ? props.bgColor : ""} ${props.hoverBgColor ? props.hoverBgColor : ""} ${props.borderColor ? `border ${props.borderColor}` : ""} ${props.moreOptions ? props.moreOptions : ""}`}>
-                <span className={`p-1 ${props.textColor ? props.textColor : ""}`}>{props.buttonIcon}</span>
+                <span className={`${props.textColor ? props.textColor : ""}`}>{props.buttonIcon}</span>
                 {props.buttonName}
             </button>
             :

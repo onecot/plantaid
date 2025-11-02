@@ -9,6 +9,7 @@ import Footer from "../components/layout/Footer"
 export default function Home() {
     return (
         <>
+            <Header />
             <main>
                 {/* Introduction */}
                 <div className="bg-linear-to-b from-green-50 pt-8">
