@@ -19,7 +19,7 @@ export default function Home() {
                         <p className="mb-6 text-gray-600">Upload a photo of your plant and get instant AI-powered diagnosis. Identify diseases early and save your crops with our advanced detection system.</p>
                         <div className="mb-6 flex flex-row text-sm font-medium items-center gap-4">
                             <Button
-                                buttonName="Get Started Free"
+                                buttonName="Get started free"
                                 buttonIcon={<Upload size={16}/>}
                                 textColor="text-white"
                                 bgColor="bg-green-600"
@@ -65,7 +65,7 @@ export default function Home() {
                         <p className="mb-6 text-gray-600">Our advanced machine learning model has been trained on thousands of plant images to accurately identify over 50 different plant diseases across various crop types.</p>
                         <p className="mb-6 text-gray-600">Whether you're a home gardener or a professional farmer, our tool helps you detect diseases early and take action before it's too late. Simply upload a photo of your plant, and our AI will analyze it within seconds.</p>
                         <Button
-                            buttonName="Start Detecting Now"
+                            buttonName="Start detecting now"
                             textColor="text-white"
                             bgColor="bg-green-600"
                             hoverBgColor="hover:bg-green-700"
@@ -162,12 +162,12 @@ export default function Home() {
                     </div>
                     <span className="mt-16">
                         <Button
-                            buttonName="Sign Up to Start Detecting"
+                            buttonName="Sign up to start detecting"
                             textColor="text-white"
                             bgColor="bg-green-600"
                             hoverBgColor="hover:bg-green-700"
                             moreOptions="text-sm font-medium"
-                            link="/login"
+                            link="/signup"
                         />
                     </span>
                 </section>
@@ -180,13 +180,13 @@ export default function Home() {
                     <p className="mb-6 text-lg text-gray-100">Learn about the most common plant diseases we can detect and how to identify them</p>
                     <div className="inline-flex flex-row items-center gap-4">
                         <Button
-                            buttonName="Get Started Free"
+                            buttonName="Get started free"
                             bgColor="bg-gray-100"
                             moreOptions="text-sm font-medium opacity-100 hover:opacity-90"
                             link="/login"
                         />
                         <Button
-                            buttonName="Log In"
+                            buttonName="Log in"
                             textColor="text-white"
                             bgColor="bg-white/10"
                             hoverBgColor="hover:bg-white/20"
