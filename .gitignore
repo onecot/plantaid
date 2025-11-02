@@ -1,0 +1,9 @@
+# dependencies / build
+node_modules
+dist
+
+# env / secrets
+*.env
+server/.env
+server/keys/
+secrets/
