@@ -11,9 +11,9 @@ export default function Header() {
                         <span className="ml-2 text-lg">PlantAid</span>
                     </Link>
                     <div className="flex flex-row items-center text-md">
-                        <Link to="/" className="px-4 py-2 hover:bg-gray-100 rounded-lg transition-colors">About</Link>
-                        <Link to="/" className="px-4 py-2 hover:bg-gray-100 rounded-lg transition-colors">Solution</Link>
-                        <Link to="/" className="px-4 py-2 hover:bg-gray-100 rounded-lg transition-colors">Contact</Link>
+                        <Link to="/" className="sm:block hidden px-4 py-2 hover:bg-gray-100 rounded-lg transition-colors">About</Link>
+                        <Link to="/" className="sm:block hidden px-4 py-2 hover:bg-gray-100 rounded-lg transition-colors">Solution</Link>
+                        <Link to="/" className="sm:block hidden px-4 py-2 hover:bg-gray-100 rounded-lg transition-colors">Contact</Link>
                         <Menu size={36} className="ml-4 p-2 hover:bg-gray-100 hover:cursor-pointer rounded-lg transition-colors" />
                     </div>
                 </nav>

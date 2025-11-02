@@ -3,7 +3,7 @@ import { Leaf, Mail, Phone, MapPin } from "lucide-react"
 export default function Footer() {
     return (
         <footer className="bg-gray-900 items-center text-white">
-            <div className="grid grid-cols-4 py-8 px-8 gap-8">
+            <div className="grid md:grid-cols-4 sm:grid-cols-2 grid-cols-1 py-8 px-8 lg:gap-8 gap-4">
                 <div>
                     <a className="flex flex-row items-center text-lg hover:cursor-pointer" href="#">
                         <Leaf className="text-green-600"/>
@@ -32,16 +32,16 @@ export default function Footer() {
                     <h4 className="mb-4">Resources</h4>
                     <ul className="text-sm text-gray-300">
                         <li className="mt-2">
-                            <a className="transition hover:text-green-500" href="#">Home</a>
+                            <a className="transition hover:text-green-500" href="#">Documentation</a>
                         </li>
                         <li className="mt-2">
-                            <a className="transition hover:text-green-500" href="#">Detection</a>
+                            <a className="transition hover:text-green-500" href="#">API Access</a>
                         </li>
                         <li className="mt-2">
-                            <a className="transition hover:text-green-500" href="#">Diseases</a>
+                            <a className="transition hover:text-green-500" href="#">Research Papers</a>
                         </li>
                         <li className="mt-2">
-                            <a className="transition hover:text-green-500" href="#">About</a>
+                            <a className="transition hover:text-green-500" href="#">Blog</a>
                         </li>
                     </ul>
                 </div>
@@ -55,7 +55,7 @@ export default function Footer() {
                             <Phone size={16} /><a className="ml-2" href="tel:+84 (555) 123-4567">+84 (555) 123-4567</a>
                         </li>
                         <li className="cursor-pointer mt-2 flex flex-row items-center transition hover:text-green-500">
-                            <MapPin size={16} /><a className="ml-2" href="https://maps.app.goo.gl/YjfyaNkYvU1otJhXA">Ho Chi Minh City, VN</a>
+                            <MapPin size={16} /><a className="ml-2" href="https://maps.app.goo.gl/YjfyaNkYvU1otJhXA">Ho Chi Minh, VN</a>
                         </li>
                     </ul>
                 </div>

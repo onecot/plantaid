@@ -13,12 +13,12 @@ export default function Home() {
             <main>
                 {/* Introduction */}
                 <div className="bg-linear-to-b from-green-50 pt-8">
-                <section className="xl:w-7xl mx-auto flex flex-row items-center justify-between gap-16 py-16">
-                    <div className="w-1/2">
+                <section className="xl:w-6xl lg:w-4xl lg:px-0 md:w-full md:px-16 px-4 mx-auto flex flex-row items-center justify-between lg:gap-16 gap-8 py-16">
+                    <div className="md:w-1/2">
                         <div className="mb-6 inline-flex text-s gap-1 items-center bg-green-100 px-4 py-2 text-sm text-green-700 rounded-full"><Sparkles className="p-1" />AI-Powered Detection</div>
-                        <h1 className="mb-6 text-6xl">Detect Plant Diseases <span className="text-green-600">Instantly</span></h1>
+                        <h1 className="mb-6 text-6xl md:text-4xl lg:text-6xl">Detect Plant Diseases <span className="text-green-600">Instantly</span></h1>
                         <p className="mb-6 text-gray-600">Upload a photo of your plant and get instant AI-powered diagnosis. Identify diseases early and save your crops with our advanced detection system.</p>
-                        <div className="mb-6 flex flex-row text-sm font-medium items-center gap-4">
+                        <div className="mb-6 flex flex-row text-sm font-medium items-center gap-4 md:justify-start justify-center">
                             <Button
                                 buttonName="Get started free"
                                 buttonIcon={<Upload size={16}/>}
@@ -35,7 +35,7 @@ export default function Home() {
                                 link="/login"
                             />
                         </div>
-                        <div className="flex flex-row items-start gap-10 leading-none text-gray-600">
+                        <div className="flex flex-row md:items-start md:gap-10 gap-20 leading-none text-gray-600 items-center md:justify-start justify-center">
                             <div className="max-w-20">
                                 <div className="text-3xl text-green-600">50+</div>
                                 <span className="text-sm">Diseases Detected</span>
@@ -50,34 +50,34 @@ export default function Home() {
                             </div>
                         </div>
                     </div>
-                    <div className="w-1/2">
-                        <img className="w-full lg:h-100 h-full object-cover rounded-2xl shadow-2xl" src="https://images.unsplash.com/photo-1725369865388-f68dc148678d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxoZWFsdGh5JTIwcGxhbnQlMjBsZWF2ZXN8ZW58MXx8fHwxNzYxMTMxOTE0fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral" alt="Plant" />
+                    <div className="md:w-1/2 md:block hidden">
+                        <img className="xl:max-h-110 lg:max-h-130 max-h-110 h-full w-full object-cover rounded-2xl shadow-xl" src="https://images.unsplash.com/photo-1725369865388-f68dc148678d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxoZWFsdGh5JTIwcGxhbnQlMjBsZWF2ZXN8ZW58MXx8fHwxNzYxMTMxOTE0fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral" alt="Plant" />
                     </div>
                 </section>
                 </div>
 
                 {/* About */}
-                <section className="xl:w-7xl mx-auto flex flex-row items-center justify-between gap-16 py-16">
-                    <div className="w-1/2">
-                        <img className="w-full h-100 object-cover rounded-2xl shadow-2xl" src="https://images.unsplash.com/photo-1581092335878-2d9ff86ca2bf?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxhZ3JpY3VsdHVyZSUyMHRlY2hub2xvZ3l8ZW58MXx8fHwxNzYxMTY1OTA3fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral" alt="" />
+                <section className="xl:w-6xl lg:w-4xl lg:px-0 md:w-full md:px-16 px-4 mx-auto flex md:flex-row flex-col items-center justify-between md:gap-16 gap-8 md:py-4 lg:py-8">
+                    <div className="lg:w-1/2 lg:block md:hidden">
+                        <img className="xl:h-full lg:h-100 md:w-auto w-200 md:h-full h-50 object-cover rounded-2xl shadow-xl" src="https://images.unsplash.com/photo-1581092335878-2d9ff86ca2bf?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxhZ3JpY3VsdHVyZSUyMHRlY2hub2xvZ3l8ZW58MXx8fHwxNzYxMTY1OTA3fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral" alt="" />
                     </div>
-                    <div className="w-1/2">
-                        <h2 className="mb-6 text-4xl">AI-Powered Plant Disease Detection</h2>
+                    <div className="lg:w-1/2">
+                        <h2 className="mb-6 sm:text-4xl text-2xl sm:text-left text-center">AI-Powered Plant Disease Detection</h2>
                         <p className="mb-6 text-gray-600">Our advanced machine learning model has been trained on thousands of plant images to accurately identify over 50 different plant diseases across various crop types.</p>
-                        <p className="mb-6 text-gray-600">Whether you're a home gardener or a professional farmer, our tool helps you detect diseases early and take action before it's too late. Simply upload a photo of your plant, and our AI will analyze it within seconds.</p>
+                        <p className=" text-gray-600">Whether you're a home gardener or a professional farmer, our tool helps you detect diseases early and take action before it's too late. Simply upload a photo of your plant, and our AI will analyze it within seconds.</p>
                         <Button
                             buttonName="Start detecting now"
                             textColor="text-white"
                             bgColor="bg-green-600"
                             hoverBgColor="hover:bg-green-700"
-                            moreOptions="text-sm font-medium"
+                            moreOptions="text-sm font-medium lg:mx-0 mx-auto block mt-8"
                             link="/login"
                         />
                     </div>
                 </section>
 
                 {/* Solutions */}
-                <section className="xl:w-7xl mx-auto grid grid-cols-4 gap-4 pb-16">
+                <section className="xl:w-6xl lg:w-4xl lg:px-0 md:w-full md:px-16 px-4 mx-auto grid lg:grid-cols-4 sm:grid-cols-2 grid-cols-1 gap-4 pb-16 pt-8">
                     <Solution
                         solutionIcon={<Zap />}
                         solutionName="Fast & Accurate"
@@ -102,10 +102,10 @@ export default function Home() {
 
                 {/* Diseases */}
                 <div className="bg-gray-50">
-                <section className="xl:w-7xl mx-auto flex flex-col items-center py-16">
-                    <h2 className="mb-6 text-4xl">Common Plant Diseases</h2>
-                    <p className="mb-6 text-lg text-gray-600">Learn about the most common plant diseases we can detect and how to identify them</p>
-                    <div className="grid grid-cols-3 gap-4">
+                <section className="xl:w-6xl lg:w-4xl lg:px-0 md:w-full md:px-16 px-4 mx-auto flex flex-col items-center py-16">
+                    <h2 className="mb-6 md:text-4xl text-2xl">Common Plant Diseases</h2>
+                    <p className="mb-6 text-lg text-gray-600 text-center sm:w-120 w-full">Learn about the most common plant diseases we can detect and how to identify them</p>
+                    <div className="grid lg:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-4">
                         <Disease
                             bgColor="bg-blue-50"
                             textColor="text-blue-600"
@@ -176,9 +176,9 @@ export default function Home() {
 
                 {/* Sign Up */}
                 <div className="bg-linear-to-r from-green-600 to-blue-600">
-                <section className="xl:w-7xl mx-auto flex flex-col items-center py-16">
-                    <h2 className="mb-6 text-4xl text-white">Ready to Protect Your Plants?</h2>
-                    <p className="mb-6 text-lg text-gray-100">Learn about the most common plant diseases we can detect and how to identify them</p>
+                <section className="xl:w-6xl lg:w-4xl lg:px-0 md:w-full md:px-16 px-4 mx-auto flex flex-col items-center py-16">
+                    <h2 className="mb-6 sm:text-4xl text-2xl text-white text-center">Ready to Protect Your Plants?</h2>
+                    <p className="mb-6 text-lg text-gray-100 lg:w-full sm:w-120 w-full text-center">Learn about the most common plant diseases we can detect and how to identify them</p>
                     <div className="inline-flex flex-row items-center gap-4">
                         <Button
                             buttonName="Get started free"
