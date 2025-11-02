@@ -3,21 +3,28 @@ import Home from "./pages/Home"
 import AuthLayout from "./pages/AuthLayout"
 import LogIn from "./pages/LogIn"
 import SignUp from "./pages/SignUp"
-import Header from "./components/layout/Header"
-import Footer from "./components/layout/Footer"
+import NotFound from "./pages/NotFound"
 
 export default function App() {
 	return (
 		<>
-		<Header />
-		<Routes>
-			<Route path="/" element={<Home />} />
-			<Route element={<AuthLayout />}>
-				<Route path="/login" element={<LogIn />} />
-				<Route path="/signup" element={<SignUp />} />
-			</Route>
-		</Routes>
-		{/* <Footer /> */}
+			<Routes>
+				{/* Home */}
+				<Route path="/" element={<Home />} />
+
+				{/* Auth routes */}
+				<Route element={<AuthLayout />}>
+					<Route path="/login" element={<LogIn />} />
+					<Route path="/signup" element={<SignUp />} />
+				</Route>
+
+				{/* Protected routes */}
+      			{/* <Route path="dashboard" element={<Dashboard />} />
+      			<Route path="detect" element={<Detect />} /> */}
+
+				{/* 404 - Must be last */}
+				<Route path="*" element={<NotFound />} />
+			</Routes>
 		</>
   	)
 }
