@@ -47,12 +47,13 @@ plant-disease-detection/
 ## 👥 Team Members
 
 - Lê Minh Tân - 25560052
+- Nguyễn Kim Thư - 25560057
 
 ## 📅 Course Information
 
 - **Course:** CSBU103 - Website Design and Development
 - **Year:** 2025
-- **Lecturer:** Đặng Lê Bảo Chương, Văn Thiên Luân
+- **Lecturers:** Đặng Lê Bảo Chương, Văn Thiên Luân
 
 ## 📄 License
 
