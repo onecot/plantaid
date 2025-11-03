@@ -8,7 +8,7 @@ export default function LogIn() {
                 <Leaf className="text-green-600" /><span className="ml-2 text-xl">PlantAid</span>
             </div>
             <p className="mt-2 text-gray-600">Log in to your account</p>
-            <form action="" method="post" className="mt-8 w-full">
+            <form action="" method="post" className="mt-8 sm:max-w-none max-w-100 w-full">
                 <label className="block text-sm font-medium" htmlFor="email">Email</label>
                 <div className="relative">
                     <Mail className="absolute top-1/2 left-3.5 -translate-y-1/2 text-gray-400" size={15} />
