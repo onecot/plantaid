@@ -4,6 +4,7 @@ import AuthLayout from "./pages/AuthLayout"
 import LogIn from "./components/auth/LogIn"
 import SignUp from "./components/auth/SignUp"
 import NotFound from "./pages/NotFound"
+import Dashboard from "./pages/Dashboard"
 
 export default function App() {
 	return (
@@ -19,8 +20,8 @@ export default function App() {
 				</Route>
 
 				{/* Protected routes */}
-      			{/* <Route path="dashboard" element={<Dashboard />} />
-      			<Route path="detect" element={<Detect />} /> */}
+      			<Route path="dashboard" element={<Dashboard />} />
+      			{/* <Route path="detect" element={<Detect />} /> */}
 
 				{/* 404 - Must be last */}
 				<Route path="*" element={<NotFound />} />
