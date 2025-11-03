@@ -1,8 +1,8 @@
 import { Routes, Route } from "react-router"
 import Home from "./pages/Home"
-import AuthLayout from "./pages/AuthLayout"
-import LogIn from "./pages/LogIn"
-import SignUp from "./pages/SignUp"
+import AuthLayout from "./context/AuthLayout"
+import LogIn from "./components/auth/LogIn"
+import SignUp from "./components/auth/SignUp"
 import NotFound from "./pages/NotFound"
 
 export default function App() {

@@ -2,7 +2,7 @@ import { Sparkles, Upload, Zap, Shield, Target, Users, Droplets, Wind, Bug, Leaf
 import { Link, useNavigate } from "react-router"
 import Disease from "./components/Disease"
 import Solution from "./components/Solution"
-import Button from "./components/Button"
+import Button from "../components/common/Button"
 import Header from "../components/layout/Header"
 import Footer from "../components/layout/Footer"
 
