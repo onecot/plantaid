@@ -47,7 +47,7 @@ export default function Dashboard() {
                     <div className="mb-8">
                         <h1 className="text-4xl font-medium">Dashboard</h1>
                         <p className="mt-2 text-gray-600">Welcome back! Here's your plant health overview.</p>
-                        <div className="mt-8 grid grid-cols-4 gap-4">
+                        <div className="mt-8 grid lg:grid-cols-4 grid-cols-2 gap-4">
                             <OverviewCard
                                 dataName="Total Scans"
                                 dataIcon={<History size={16}/>}
@@ -66,7 +66,7 @@ export default function Dashboard() {
                                 dataNumber="8"
                             />
                             <OverviewCard
-                                dataName="Average Confidence"
+                                dataName="Avg. Confidence"
                                 dataIcon={<BadgePercent size={16}/>}
                                 dataColor="text-blue-600"
                                 dataNumber="98%"
@@ -75,8 +75,8 @@ export default function Dashboard() {
                     </div>
 
                     {/* Start detecting */}
-                    <div className="my-8 bg-linear-to-br from-green-50 to-blue-50 border border-green-200 rounded-xl p-6 flex flex-row justify-between items-center gap-4">
-                        <div>
+                    <div className="my-8 bg-linear-to-br from-green-50 to-blue-50 border border-green-200 rounded-xl p-6 flex sm:flex-row justify-between sm:items-center items-start flex-col gap-4">
+                        <div className="">
                             <h2 className="text-xl font-medium">Start New Detection</h2>
                             <p className="mt-2 text-gray-600">Upload a plant image to check for diseases</p>
                         </div>
