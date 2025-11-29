@@ -11,9 +11,14 @@ app.use(express.json({ limit: '10mb' }))
 app.use(express.urlencoded({ extended: true, limit: '10mb' }))
 
 // Enable CORS for frontend
-app.use(cors({ origin: 'http://localhost:5173' }))
+// Allow multiple origins via comma-separated ALLOWED_ORIGIN; fallback to localhost for dev
+const allowedOrigins = (process.env.ALLOWED_ORIGIN || 'http://localhost:5173')
+    .split(',')
+    .map(o => o.trim())
+app.use(cors({ origin: allowedOrigins }))
 
-const supabaseUrl = 'https://zoutdkuoqlmlwoyutdhy.supabase.co'
+// Use environment-specified Supabase URL (fallback to original project URL)
+const supabaseUrl = process.env.SUPABASE_URL || 'https://zoutdkuoqlmlwoyutdhy.supabase.co'
 const supabaseKey = process.env.SUPABASE_KEY
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY
 const supabase = createClient(supabaseUrl, supabaseKey)
@@ -342,6 +347,12 @@ app.get('/api/diagnoses/:userId', async (req, res) => {
     }
 })
 
-app.listen(3000, () => {
-    console.log('Server running on http://localhost:3000')
-})
+// Only start listener locally (Vercel provides its own handler)
+if (!process.env.VERCEL) {
+    const PORT = process.env.PORT || 3000
+    app.listen(PORT, () => {
+        console.log(`Server running locally on http://localhost:${PORT}`)
+    })
+}
+
+export default app

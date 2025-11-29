@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import Header from '../components/layout/Header'
 import Footer from '../components/layout/Footer'
 import { Upload, Loader2, Image as ImageIcon, ArrowLeft, Save, Trash2 } from 'lucide-react'
+import { API_BASE } from '../utils/api'
 
 export default function Detect() {
     const location = useLocation()
@@ -136,7 +137,7 @@ export default function Detect() {
             })
 
             // Call API
-            const response = await fetch('http://localhost:3000/api/diagnose', {
+            const response = await fetch(`${API_BASE}/api/diagnose`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -193,7 +194,7 @@ export default function Detect() {
                 return
             }
 
-            const saveResponse = await fetch('http://localhost:3000/api/diagnose/save', {
+            const saveResponse = await fetch(`${API_BASE}/api/diagnose/save`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

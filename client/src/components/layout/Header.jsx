@@ -46,7 +46,7 @@ export default function Header() {
 
     async function handleLogOut() {
         try {
-            const authApiUrl = import.meta.env.DEV ? 'http://localhost:3000' : 'https://plant-aid.vercel.app/'
+            const authApiUrl = import.meta.env.DEV ? 'http://localhost:3000' : 'https://plant-aid-server-peach.vercel.app'
             await fetch(`${authApiUrl}/api/auth/logout`, { method: 'POST' })
             
             // Clear local session using AuthContext
