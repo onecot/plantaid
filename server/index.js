@@ -1,3 +1,7 @@
+// Add root GET / handler for Vercel health check and browser visits
+app.get('/', (req, res) => {
+    res.status(200).json({ message: 'PlantAid API server is running.' })
+})
 import 'dotenv/config'
 import express from 'express'
 import cors from 'cors'
