@@ -20,12 +20,12 @@ export default function LogIn() {
     async function handleLogin(formData) {
         const email = (formData.get('email') || '').trim()
         const password = (formData.get('password') || '').trim()
-        if (!email || !password) { setError('Missing credentials'); return }
+        if (!email || !password) { setError('Please enter both email and password'); return }
 
         setLoading(true)
 
         try {
-            const authApiUrl = import.meta.env.DEV ? 'http://localhost:3000' : 'https://plant-aid.vercel.app/'
+            const authApiUrl = import.meta.env.DEV ? 'http://localhost:3000' : 'https://plant-aid-server-peach.vercel.app'
             const res = await fetch(`${authApiUrl}/api/auth/login`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -36,13 +36,12 @@ export default function LogIn() {
             try {
                 data = await res.json()
             } catch (jsonErr) {
-                throw new Error('Server returned invalid response')
+                throw new Error('Unable to connect to server. Please check your internet connection')
             }
-            if (!res.ok || !data || !data.user || !data.session) throw new Error(data?.error || 'Login failed')
+            if (!res.ok || !data || !data.user || !data.session) throw new Error(data?.error || 'Unable to log in. Please check your credentials')
 
             // Use AuthContext login to update global state
             login(data.user, data.session)
-            console.log("Logging successfully, navigating to Dashboard...")
             navigate('/')
         } catch(e) {
             setError(e.message)

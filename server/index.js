@@ -37,12 +37,23 @@ app.get('/api', (req, res) => {
 app.post('/api/auth/login', async (req, res) => {
     const email = (req.body.email || '').trim().toLowerCase()
     const password = (req.body.password || '').trim()
-    if (!email || !password) return res.status(400).json({ error: 'Email and password required' })
+    if (!email || !password) return res.status(400).json({ error: 'Please enter both email and password' })
 
     const { data, error } = await supabase.auth.signInWithPassword({ email, password })
 
     // Check for error OR missing user/session
-    if (error || !data.user || !data.session) return res.status(401).json({ error: error?.message || 'Invalid credentials' })
+    if (error || !data.user || !data.session) {
+        // Customize error messages based on Supabase error
+        let friendlyError = 'Invalid email or password'
+        if (error?.message?.includes('Email not confirmed')) {
+            friendlyError = 'Please verify your email before logging in'
+        } else if (error?.message?.includes('Invalid login credentials')) {
+            friendlyError = 'Incorrect email or password. Please try again'
+        } else if (error?.message?.includes('Too many requests')) {
+            friendlyError = 'Too many login attempts. Please try again later'
+        }
+        return res.status(401).json({ error: friendlyError })
+    }
 
     res.json({ user: data.user, session: data.session })
 })
@@ -52,7 +63,7 @@ app.post('/api/auth/signup', async (req, res) => {
     const email = (req.body.email || '').trim().toLowerCase()
     const password = (req.body.password || '').trim()
     const name = (req.body.name || '').trim()
-    if (!email || !password) return res.status(400).json({ error: 'Email and password required' })
+    if (!email || !password) return res.status(400).json({ error: 'Please enter both email and password' })
 
     const { data, error } = await supabase.auth.signUp({
         email,
@@ -64,7 +75,19 @@ app.post('/api/auth/signup', async (req, res) => {
             },
         },
     })
-    if (error) return res.status(400).json({ error: error.message })
+    
+    if (error) {
+        // Customize error messages
+        let friendlyError = 'Unable to create account. Please try again'
+        if (error.message?.includes('already registered')) {
+            friendlyError = 'This email is already registered. Please log in instead'
+        } else if (error.message?.includes('Password should be at least')) {
+            friendlyError = 'Password must be at least 6 characters long'
+        } else if (error.message?.includes('valid email')) {
+            friendlyError = 'Please enter a valid email address'
+        }
+        return res.status(400).json({ error: friendlyError })
+    }
 
     res.json({ user: data.user, session: data.session })
 })
@@ -167,11 +190,6 @@ app.post('/api/diagnose', async (req, res) => {
         const aiMessage = response.choices[0].message
         const cleanContent = aiMessage.content.trim()
         
-        // Debug: Log raw AI response
-        console.log('=== Raw AI Response ===')
-        console.log(cleanContent)
-        console.log('======================')
-        
         // Parse JSON response from AI
         let parsedResponse
         try {
@@ -184,11 +202,6 @@ app.post('/api/diagnose', async (req, res) => {
             }
             
             parsedResponse = JSON.parse(jsonString.trim())
-            
-            // Debug: Log parsed response
-            console.log('=== Parsed Response ===')
-            console.log(JSON.stringify(parsedResponse, null, 2))
-            console.log('======================')
         } catch (parseError) {
             console.error('Failed to parse AI response:', cleanContent)
             return res.status(500).json({
@@ -226,11 +239,6 @@ app.post('/api/diagnose', async (req, res) => {
             },
         }
         
-        // Debug: Log final response
-        console.log('=== Final Response ===')
-        console.log(JSON.stringify(responseData, null, 2))
-        console.log('=====================')
-        
         res.json(responseData)
     } catch (err) {
         console.error('Diagnosis error:', err)
@@ -249,9 +257,6 @@ app.post('/api/diagnose', async (req, res) => {
 app.post('/api/diagnose/save', async (req, res) => {
     try {
         const { userId, imageUrl, diagnosis, recommendations, hasLeaf, message, metadata } = req.body
-
-        console.log('Saving diagnosis for userId:', userId)
-        console.log('Diagnosis data:', { hasLeaf, disease: diagnosis?.disease, confidence: diagnosis?.confidence })
 
         if (!userId) {
             return res.status(400).json({
@@ -283,8 +288,6 @@ app.post('/api/diagnose/save', async (req, res) => {
             })
         }
 
-        console.log('Diagnosis saved successfully:', data[0]?.id)
-
         res.json({
             success: true,
             data: data[0],
@@ -306,9 +309,7 @@ app.post('/api/diagnose/save', async (req, res) => {
 app.get('/api/diagnoses/:userId', async (req, res) => {
     try {
         const { userId } = req.params
-        const { filter } = req.query // 'all', 'diseased', 'healthy'
-
-        console.log('Fetching diagnoses for userId:', userId)
+        const { filter } = req.query
 
         let query = supabaseAdmin
             .from('diagnoses')
@@ -332,8 +333,6 @@ app.get('/api/diagnoses/:userId', async (req, res) => {
                 error: { message: error.message, code: 'DATABASE_ERROR' },
             })
         }
-
-        console.log('Found diagnoses:', data?.length || 0)
 
         res.json({
             success: true,
