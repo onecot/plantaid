@@ -32,8 +32,13 @@ export default function LogIn() {
                 body: JSON.stringify({ email, password })
             })
 
-            const data = await res.json()
-            if (!res.ok || !data.user || !data.session) throw new Error(data.error || 'Login failed')
+            let data = null
+            try {
+                data = await res.json()
+            } catch (jsonErr) {
+                throw new Error('Server returned invalid response')
+            }
+            if (!res.ok || !data || !data.user || !data.session) throw new Error(data?.error || 'Login failed')
 
             // Use AuthContext login to update global state
             login(data.user, data.session)
