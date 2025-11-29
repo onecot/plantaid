@@ -7,6 +7,7 @@ import UploadImageModal from "../components/UploadImageModal"
 import { Leaf, Worm, BadgePercent, History, Camera } from "lucide-react"
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
+import { API_BASE } from "../utils/api"
 
 export default function Dashboard() {
     const navigate = useNavigate()
@@ -54,7 +55,7 @@ export default function Dashboard() {
                 return
             }
 
-            const response = await fetch(`http://localhost:3000/api/diagnoses/${user.id}`)
+            const response = await fetch(`${API_BASE}/api/diagnoses/${user.id}`)
             const data = await response.json()
             
             console.log('Diagnoses response:', data)
