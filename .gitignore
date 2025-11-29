@@ -4,6 +4,7 @@ dist
 dist-ssr
 
 # Ignore server secrets and local-only server files
+client/.env
 server/.env
 server/secrets/
 server/private-keys.pem
