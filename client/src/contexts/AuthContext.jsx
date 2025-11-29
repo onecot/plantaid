@@ -1,0 +1,61 @@
+import { createContext, useContext, useState, useEffect } from 'react'
+import { createClient } from '@supabase/supabase-js'
+
+const AuthContext = createContext({})
+
+export function AuthProvider({ children }) {
+	const [user, setUser] = useState(null)
+	const [session, setSession] = useState(null)
+	const [loading, setLoading] = useState(true)
+
+	// Supabase client (anon key for public profile fetch)
+	const supabaseUrl = 'https://zoutdkuoqlmlwoyutdhy.supabase.co'
+	const supabaseKey = import.meta.env.VITE_SUPABASE_KEY
+	const supabase = createClient(supabaseUrl, supabaseKey)
+
+	useEffect(() => {
+		let cancelled = false
+		async function init() {
+			const storedUser = localStorage.getItem('user')
+			const storedSession = localStorage.getItem('session')
+			if (storedUser && storedSession) {
+				const parsedSession = JSON.parse(storedSession)
+				setSession(parsedSession)
+				setUser(JSON.parse(storedUser))
+				// Fetch fresh user profile from Supabase using access token
+				if (parsedSession?.access_token) {
+					const { data, error } = await supabase.auth.getUser(parsedSession.access_token)
+					if (!cancelled && data?.user && !error) {
+						setUser(data.user)
+						localStorage.setItem('user', JSON.stringify(data.user))
+					}
+				}
+			}
+			if (!cancelled) setLoading(false)
+		}
+		init()
+		return () => { cancelled = true }
+	}, [])
+
+	const login = (userData, sessionData) => {
+		setUser(userData)
+		setSession(sessionData)
+		localStorage.setItem('user', JSON.stringify(userData))
+		localStorage.setItem('session', JSON.stringify(sessionData))
+	}
+
+	const logout = () => {
+		setUser(null)
+		setSession(null)
+		localStorage.removeItem('user')
+		localStorage.removeItem('session')
+	}
+
+	return (
+		<AuthContext.Provider value={{ user, session, loading, login, logout }}>
+			{children}
+		</AuthContext.Provider>
+	)
+}
+
+export const useAuth = () => useContext(AuthContext)

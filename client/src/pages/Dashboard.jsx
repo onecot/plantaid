@@ -3,24 +3,91 @@ import Footer from "../components/layout/Footer"
 import OverviewCard from "../components/dashboard/OverviewCard"
 import Button from "../components/common/Button"
 import DetectionCard from "../components/dashboard/DetectionCard"
+import UploadImageModal from "../components/UploadImageModal"
 import { Leaf, Worm, BadgePercent, History, Camera } from "lucide-react"
-import { useState } from "react"
+import { useState, useEffect } from "react"
+import { useNavigate } from "react-router-dom"
 
 export default function Dashboard() {
+    const navigate = useNavigate()
+    const [isModalOpen, setIsModalOpen] = useState(false)
+    const [diagnoses, setDiagnoses] = useState([])
+    const [filteredDiagnoses, setFilteredDiagnoses] = useState([])
+    const [isLoading, setIsLoading] = useState(true)
     const [historyTabs, setHistoryTabs] = useState([
         {
             tabName: "All Scans",
+            filter: "all",
             on: true
         },
         {
             tabName: "Diseased",
+            filter: "diseased",
             on: false
         },
         {
             tabName: "Healthy",
+            filter: "healthy",
             on: false
         }
     ])
+
+    // Fetch user's diagnoses
+    useEffect(() => {
+        fetchDiagnoses()
+    }, [])
+
+    // Filter diagnoses when tab changes
+    useEffect(() => {
+        const activeTab = historyTabs.find(tab => tab.on)
+        filterDiagnoses(activeTab?.filter || 'all')
+    }, [diagnoses, historyTabs])
+
+    async function fetchDiagnoses() {
+        try {
+            const user = JSON.parse(localStorage.getItem('user'))
+            console.log('Fetching diagnoses for user:', user)
+            
+            if (!user?.id) {
+                console.log('No user found in localStorage')
+                setIsLoading(false)
+                return
+            }
+
+            const response = await fetch(`http://localhost:3000/api/diagnoses/${user.id}`)
+            const data = await response.json()
+            
+            console.log('Diagnoses response:', data)
+            
+            if (data.success) {
+                console.log('Setting diagnoses:', data.data)
+                setDiagnoses(data.data)
+            } else {
+                console.error('Failed to fetch diagnoses:', data.error)
+            }
+        } catch (error) {
+            console.error('Failed to fetch diagnoses:', error)
+        } finally {
+            setIsLoading(false)
+        }
+    }
+
+    function filterDiagnoses(filter) {
+        console.log('Filtering diagnoses with filter:', filter)
+        console.log('Total diagnoses:', diagnoses.length)
+        
+        if (filter === 'all') {
+            setFilteredDiagnoses(diagnoses)
+        } else if (filter === 'diseased') {
+            const filtered = diagnoses.filter(d => d.has_leaf && d.disease && d.disease !== 'None')
+            console.log('Diseased filtered:', filtered.length)
+            setFilteredDiagnoses(filtered)
+        } else if (filter === 'healthy') {
+            const filtered = diagnoses.filter(d => !d.has_leaf || d.disease === 'None')
+            console.log('Healthy filtered:', filtered.length)
+            setFilteredDiagnoses(filtered)
+        }
+    }
 
     function chooseTab(tabName) {
         setHistoryTabs(prevHistoryTabs => prevHistoryTabs.map(thisTab =>
@@ -35,7 +102,27 @@ export default function Dashboard() {
         )
     }
 
+    function handleUpload(imageFile) {
+        console.log('Uploaded image:', imageFile)
+        setIsModalOpen(false)
+        // Navigate to Detect page with image data
+        navigate('/detect', { state: { imageFile } })
+    }
+
     const historyTabsElements = historyTabs.map((historyTab, index) => <li key={index} className={`cursor-pointer px-2 py-1 rounded-full transition ${historyTab.on ? "bg-white hover:bg-white/80" : "hover:bg-gray-500/10"} ${historyTab.on ? "" : "text-gray-600 hover:text-gray-800"}`} onClick={() => chooseTab(historyTab.tabName)}>{historyTab.tabName}</li>)
+
+    // Calculate stats
+    const totalScans = diagnoses.length
+    const healthyPlants = diagnoses.filter(d => !d.has_leaf || d.disease === 'None').length
+    const diseasedPlants = diagnoses.filter(d => d.has_leaf && d.disease && d.disease !== 'None').length
+    
+    // Calculate average confidence, excluding null/NaN values
+    const validConfidences = diagnoses
+        .map(d => parseFloat(d.confidence))
+        .filter(conf => !isNaN(conf) && conf !== null)
+    const avgConfidence = validConfidences.length > 0
+        ? Math.round(validConfidences.reduce((sum, conf) => sum + conf, 0) / validConfidences.length) + '%'
+        : '0%'
 
     return (
         <>
@@ -51,25 +138,25 @@ export default function Dashboard() {
                             <OverviewCard
                                 dataName="Total Scans"
                                 dataIcon={<History size={16}/>}
-                                dataNumber="20"
+                                dataNumber={totalScans.toString()}
                             />
                             <OverviewCard
                                 dataName="Healthy Plants"
                                 dataIcon={<Leaf size={16}/>}
                                 dataColor="text-green-600"
-                                dataNumber="12"
+                                dataNumber={healthyPlants.toString()}
                             />
                             <OverviewCard
                                 dataName="Diseased Plants"
                                 dataIcon={<Worm size={16}/>}
                                 dataColor="text-red-600"
-                                dataNumber="8"
+                                dataNumber={diseasedPlants.toString()}
                             />
                             <OverviewCard
                                 dataName="Avg. Confidence"
                                 dataIcon={<BadgePercent size={16}/>}
                                 dataColor="text-blue-600"
-                                dataNumber="98%"
+                                dataNumber={avgConfidence}
                             />
                         </div>
                     </div>
@@ -80,14 +167,16 @@ export default function Dashboard() {
                             <h2 className="text-xl font-medium">Start New Detection</h2>
                             <p className="mt-2 text-gray-600">Upload a plant image to check for diseases</p>
                         </div>
-                        <Button
-                            buttonName="New detection"
-                            buttonIcon={<Camera size={16}/>}
-                            textColor="text-white"
-                            bgColor="bg-green-600"
-                            hoverBgColor="hover:bg-green-700"
-                            moreOptions="text-sm font-medium"
-                        />
+                        <div onClick={() => setIsModalOpen(true)} className="cursor-pointer">
+                            <Button
+                                buttonName="New detection"
+                                buttonIcon={<Camera size={16}/>}
+                                textColor="text-white"
+                                bgColor="bg-green-600"
+                                hoverBgColor="hover:bg-green-700"
+                                moreOptions="text-sm font-medium"
+                            />
+                        </div>
                     </div>
 
                     {/* History */}
@@ -99,54 +188,40 @@ export default function Dashboard() {
 
                         {/* Past Detections */}
                         <div className="mt-8 grid xl:grid-cols-4 lg:grid-cols-3 sm:grid-cols-2 grid-cols-1 sm:gap-8 gap-4">
-                            {/* DetectionCard */}
-                            <DetectionCard
-                                name="Powdery Mildew"
-                                intensity="High"
-                                date="Nov 03, 2025, 08:28 PM"
-                                image="https://fvcsxltphzfjnxsrakkz.supabase.co/storage/v1/object/sign/make-b7fff76e-plant-images/abb552a2-54ff-4bc2-be10-19a096db29ef/1761214805111.jpg?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV85MDY2NzQxYi04NjE1LTQ1MTgtODI2ZS05ZmMzMDM1OThiY2EiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJtYWtlLWI3ZmZmNzZlLXBsYW50LWltYWdlcy9hYmI1NTJhMi01NGZmLTRiYzItYmUxMC0xOWEwOTZkYjI5ZWYvMTc2MTIxNDgwNTExMS5qcGciLCJpYXQiOjE3NjEyMTQ4MDUsImV4cCI6MTc5Mjc1MDgwNX0.x9mHUDW6E96VsxXgBAOBEAp_i6F6EGKnD38su0beWzo"
-                                percent="97%"
-                            />
-                            <DetectionCard
-                                name="Early Blight"
-                                intensity="High"
-                                date="Nov 03, 2025, 08:30 PM"
-                                image="https://fvcsxltphzfjnxsrakkz.supabase.co/storage/v1/object/sign/make-b7fff76e-plant-images/abb552a2-54ff-4bc2-be10-19a096db29ef/1761214727172.jpg?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV85MDY2NzQxYi04NjE1LTQ1MTgtODI2ZS05ZmMzMDM1OThiY2EiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJtYWtlLWI3ZmZmNzZlLXBsYW50LWltYWdlcy9hYmI1NTJhMi01NGZmLTRiYzItYmUxMC0xOWEwOTZkYjI5ZWYvMTc2MTIxNDcyNzE3Mi5qcGciLCJpYXQiOjE3NjEyMTQ3MjcsImV4cCI6MTc5Mjc1MDcyN30.9b-yL1s8Dbv-bFY6aXuwWkCciUnapmn9gwL5EEzHpXQ"
-                                percent="98%"
-                            />
-                            <DetectionCard
-                                name="Powdery Mildew"
-                                intensity="High"
-                                date="Nov 03, 2025, 08:28 PM"
-                                image="https://fvcsxltphzfjnxsrakkz.supabase.co/storage/v1/object/sign/make-b7fff76e-plant-images/abb552a2-54ff-4bc2-be10-19a096db29ef/1761214805111.jpg?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV85MDY2NzQxYi04NjE1LTQ1MTgtODI2ZS05ZmMzMDM1OThiY2EiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJtYWtlLWI3ZmZmNzZlLXBsYW50LWltYWdlcy9hYmI1NTJhMi01NGZmLTRiYzItYmUxMC0xOWEwOTZkYjI5ZWYvMTc2MTIxNDgwNTExMS5qcGciLCJpYXQiOjE3NjEyMTQ4MDUsImV4cCI6MTc5Mjc1MDgwNX0.x9mHUDW6E96VsxXgBAOBEAp_i6F6EGKnD38su0beWzo"
-                                percent="97%"
-                            />
-                            <DetectionCard
-                                name="Early Blight"
-                                intensity="High"
-                                date="Nov 03, 2025, 08:30 PM"
-                                image="https://fvcsxltphzfjnxsrakkz.supabase.co/storage/v1/object/sign/make-b7fff76e-plant-images/abb552a2-54ff-4bc2-be10-19a096db29ef/1761214727172.jpg?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV85MDY2NzQxYi04NjE1LTQ1MTgtODI2ZS05ZmMzMDM1OThiY2EiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJtYWtlLWI3ZmZmNzZlLXBsYW50LWltYWdlcy9hYmI1NTJhMi01NGZmLTRiYzItYmUxMC0xOWEwOTZkYjI5ZWYvMTc2MTIxNDcyNzE3Mi5qcGciLCJpYXQiOjE3NjEyMTQ3MjcsImV4cCI6MTc5Mjc1MDcyN30.9b-yL1s8Dbv-bFY6aXuwWkCciUnapmn9gwL5EEzHpXQ"
-                                percent="98%"
-                            />
-                            <DetectionCard
-                                name="Powdery Mildew"
-                                intensity="High"
-                                date="Nov 03, 2025, 08:28 PM"
-                                image="https://fvcsxltphzfjnxsrakkz.supabase.co/storage/v1/object/sign/make-b7fff76e-plant-images/abb552a2-54ff-4bc2-be10-19a096db29ef/1761214805111.jpg?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV85MDY2NzQxYi04NjE1LTQ1MTgtODI2ZS05ZmMzMDM1OThiY2EiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJtYWtlLWI3ZmZmNzZlLXBsYW50LWltYWdlcy9hYmI1NTJhMi01NGZmLTRiYzItYmUxMC0xOWEwOTZkYjI5ZWYvMTc2MTIxNDgwNTExMS5qcGciLCJpYXQiOjE3NjEyMTQ4MDUsImV4cCI6MTc5Mjc1MDgwNX0.x9mHUDW6E96VsxXgBAOBEAp_i6F6EGKnD38su0beWzo"
-                                percent="97%"
-                            />
-                            <DetectionCard
-                                name="Early Blight"
-                                intensity="High"
-                                date="Nov 03, 2025, 08:30 PM"
-                                image="https://fvcsxltphzfjnxsrakkz.supabase.co/storage/v1/object/sign/make-b7fff76e-plant-images/abb552a2-54ff-4bc2-be10-19a096db29ef/1761214727172.jpg?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV85MDY2NzQxYi04NjE1LTQ1MTgtODI2ZS05ZmMzMDM1OThiY2EiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJtYWtlLWI3ZmZmNzZlLXBsYW50LWltYWdlcy9hYmI1NTJhMi01NGZmLTRiYzItYmUxMC0xOWEwOTZkYjI5ZWYvMTc2MTIxNDcyNzE3Mi5qcGciLCJpYXQiOjE3NjEyMTQ3MjcsImV4cCI6MTc5Mjc1MDcyN30.9b-yL1s8Dbv-bFY6aXuwWkCciUnapmn9gwL5EEzHpXQ"
-                                percent="98%"
-                            />
+                            {isLoading ? (
+                                <p className="text-gray-600 col-span-full text-center py-8">Loading your diagnoses...</p>
+                            ) : filteredDiagnoses.length === 0 ? (
+                                <p className="text-gray-600 col-span-full text-center py-8">No diagnoses found. Start by uploading a plant image!</p>
+                            ) : (
+                                filteredDiagnoses.map((diagnosis) => (
+                                    <DetectionCard
+                                        key={diagnosis.id}
+                                        name={diagnosis.disease || 'No Disease'}
+                                        intensity={diagnosis.severity || 'N/A'}
+                                        date={new Date(diagnosis.created_at).toLocaleString('en-US', {
+                                            month: 'short',
+                                            day: '2-digit',
+                                            year: 'numeric',
+                                            hour: '2-digit',
+                                            minute: '2-digit',
+                                            hour12: true
+                                        })}
+                                        image={diagnosis.image_url}
+                                        percent={`${diagnosis.confidence}` || 'N/A'}
+                                    />
+                                ))
+                            )}
                         </div>
                     </div>
                 </section>
             </main>
             <Footer />
+
+            <UploadImageModal
+                isOpen={isModalOpen}
+                onClose={() => setIsModalOpen(false)}
+                onUpload={handleUpload}
+            />
         </>
     )
 }
