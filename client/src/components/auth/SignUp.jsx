@@ -21,24 +21,28 @@ export default function SignUp() {
         const name = (formData.get('name') || '').trim()
         const email = (formData.get('email') || '').trim()
         const password = (formData.get('password') || '').trim()
-        if (!email || !password) { setError('Missing credentials'); return }
+        if (!email || !password) { setError('Please enter both email and password'); return }
 
         setLoading(true)
 
         try {
-            const authApiUrl = import.meta.env.DEV ? 'http://localhost:3000' : 'https://plant-aid.vercel.app/'
+            const authApiUrl = import.meta.env.DEV ? 'http://localhost:3000' : 'https://plant-aid-server-peach.vercel.app'
             const res = await fetch(`${authApiUrl}/api/auth/signup`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email, password, name })
             })
 
-            const data = await res.json()
-            if(!res.ok || !data.user || !data.session) throw new Error(data.error || 'Signup failed')
+            let data = null
+            try {
+                data = await res.json()
+            } catch (jsonErr) {
+                throw new Error('Unable to connect to server. Please check your internet connection')
+            }
+            if(!res.ok || !data.user || !data.session) throw new Error(data?.error || 'Unable to create account. Please try again')
 
             // Use AuthContext login to update global state
             login(data.user, data.session)
-            console.log("Sign up successfully, navigating to Dashboard...")
             navigate('/')
         } catch(e) {
             setError(e.message)

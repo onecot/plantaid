@@ -111,7 +111,6 @@ export default function Detect() {
     async function handleImageUpload(imageFile) {
         // Prevent duplicate processing
         if (hasProcessedRef.current) {
-            console.log('Image already processed, skipping...')
             return
         }
 
@@ -147,12 +146,7 @@ export default function Detect() {
             
             const data = await response.json()
             
-            console.log('=== API Response ===')
-            console.log(JSON.stringify(data, null, 2))
-            console.log('===================')
-            
             if (data.success) {
-                console.log('Setting result:', data.data)
                 setResult(data.data)
                 base64ImageRef.current = base64Image // Store for later saving
             } else {

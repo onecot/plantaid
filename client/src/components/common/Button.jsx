@@ -12,7 +12,6 @@ export default function Button(props) {
     const navigate = useNavigate()
 
     function handleNavigate() {
-        console.log("Button is clicked!")
         if(props.link) navigate(props.link)
     }
 

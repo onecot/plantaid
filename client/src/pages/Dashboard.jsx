@@ -47,10 +47,8 @@ export default function Dashboard() {
     async function fetchDiagnoses() {
         try {
             const user = JSON.parse(localStorage.getItem('user'))
-            console.log('Fetching diagnoses for user:', user)
             
             if (!user?.id) {
-                console.log('No user found in localStorage')
                 setIsLoading(false)
                 return
             }
@@ -58,13 +56,8 @@ export default function Dashboard() {
             const response = await fetch(`${API_BASE}/api/diagnoses/${user.id}`)
             const data = await response.json()
             
-            console.log('Diagnoses response:', data)
-            
             if (data.success) {
-                console.log('Setting diagnoses:', data.data)
                 setDiagnoses(data.data)
-            } else {
-                console.error('Failed to fetch diagnoses:', data.error)
             }
         } catch (error) {
             console.error('Failed to fetch diagnoses:', error)
@@ -74,18 +67,13 @@ export default function Dashboard() {
     }
 
     function filterDiagnoses(filter) {
-        console.log('Filtering diagnoses with filter:', filter)
-        console.log('Total diagnoses:', diagnoses.length)
-        
         if (filter === 'all') {
             setFilteredDiagnoses(diagnoses)
         } else if (filter === 'diseased') {
             const filtered = diagnoses.filter(d => d.has_leaf && d.disease && d.disease !== 'None')
-            console.log('Diseased filtered:', filtered.length)
             setFilteredDiagnoses(filtered)
         } else if (filter === 'healthy') {
             const filtered = diagnoses.filter(d => !d.has_leaf || d.disease === 'None')
-            console.log('Healthy filtered:', filtered.length)
             setFilteredDiagnoses(filtered)
         }
     }
@@ -104,9 +92,7 @@ export default function Dashboard() {
     }
 
     function handleUpload(imageFile) {
-        console.log('Uploaded image:', imageFile)
         setIsModalOpen(false)
-        // Navigate to Detect page with image data
         navigate('/detect', { state: { imageFile } })
     }
 
