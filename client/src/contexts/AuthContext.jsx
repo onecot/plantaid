@@ -24,10 +24,18 @@ export function AuthProvider({ children }) {
 				setUser(JSON.parse(storedUser))
 				// Fetch fresh user profile from Supabase using access token
 				if (parsedSession?.access_token) {
-					const { data, error } = await supabase.auth.getUser(parsedSession.access_token)
-					if (!cancelled && data?.user && !error) {
-						setUser(data.user)
-						localStorage.setItem('user', JSON.stringify(data.user))
+					try {
+						const { data, error } = await supabase.auth.getUser(parsedSession.access_token)
+						if (!cancelled && data?.user && !error) {
+							setUser(data.user)
+							localStorage.setItem('user', JSON.stringify(data.user))
+						} else if (error) {
+							// Session expired or invalid - clear stored data silently
+							logout()
+						}
+					} catch (err) {
+						// Network or other error - keep existing session
+						console.error('Failed to refresh user session:', err)
 					}
 				}
 			}
