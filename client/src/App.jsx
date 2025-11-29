@@ -9,6 +9,7 @@ import ProtectedRoute from "./components/ProtectedRoute"
 import NotFound from "./pages/NotFound"
 import Dashboard from "./pages/Dashboard"
 import Detect from "./pages/Detect"
+import SessionExpiredModal from "./components/SessionExpiredModal"
 import { useAuth } from "./contexts/AuthContext"
 
 function HomeRedirect() {
@@ -30,6 +31,7 @@ function HomeRedirect() {
 export default function App() {
 	return (
 		<>
+			<SessionExpiredModal />
 			<Routes>
 				{/* Home - redirects to dashboard if logged in */}
 				<Route path="/" element={<HomeRedirect />} />
