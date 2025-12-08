@@ -43,7 +43,7 @@ export default function LogIn() {
             // Use AuthContext login to update global state
             login(data.user, data.session)
             navigate('/')
-        } catch(e) {
+        } catch (e) {
             setError(e.message)
         } finally {
             setLoading(false)
@@ -72,7 +72,11 @@ export default function LogIn() {
                     <input className="block w-full bg-gray-100 rounded-lg mt-1 h-9 pl-10 pr-4 text-sm transition" type="password" name="password" id="password" placeholder="••••••••" required />
                 </div>
 
-                <button className="cursor-pointer mt-8 w-full bg-green-600 hover:bg-green-700 transition text-white text-sm font-medium h-9 rounded-lg" type="submit">
+                <div className="flex justify-end mt-2">
+                    <Link to="/forgot-password" className="text-sm font-medium text-green-600 hover:underline">Forgot password?</Link>
+                </div>
+
+                <button className="cursor-pointer mt-6 w-full bg-green-600 hover:bg-green-700 transition text-white text-sm font-medium h-9 rounded-lg" type="submit">
                     Log in
                 </button>
             </form>

@@ -101,6 +101,91 @@ app.post('/api/auth/logout', async (req, res) => {
     res.json({ message: 'Logged out successfully!' })
 })
 
+// Forgot password endpoint - sends reset email
+app.post('/api/auth/forgot-password', async (req, res) => {
+    const email = (req.body.email || '').trim().toLowerCase()
+    if (!email) return res.status(400).json({ error: 'Please enter your email address' })
+
+    try {
+        // Check if user exists using admin API
+        const { data: users, error: lookupError } = await supabaseAdmin.auth.admin.listUsers()
+
+        if (lookupError) {
+            console.error('User lookup error:', lookupError)
+            return res.status(500).json({ error: 'Failed to verify email. Please try again.' })
+        }
+
+        const userExists = users.users.some(user => user.email?.toLowerCase() === email)
+
+        if (!userExists) {
+            return res.status(404).json({ error: 'No account found with this email address.' })
+        }
+
+        // Determine redirect URL based on environment
+        const redirectUrl = process.env.NODE_ENV === 'production'
+            ? 'https://plant-aid.vercel.app/reset-password'
+            : 'http://localhost:5173/reset-password'
+
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+            redirectTo: redirectUrl,
+        })
+
+        if (error) {
+            console.error('Reset password error:', error)
+            return res.status(500).json({ error: 'Failed to send reset email. Please try again.' })
+        }
+
+        res.json({ message: 'Password reset email sent successfully' })
+    } catch (err) {
+        console.error('Forgot password error:', err)
+        res.status(500).json({ error: 'Failed to send reset email. Please try again.' })
+    }
+})
+
+// Reset password endpoint - updates password with token
+app.post('/api/auth/reset-password', async (req, res) => {
+    const { accessToken, password } = req.body
+
+    if (!accessToken) {
+        return res.status(400).json({ error: 'Invalid or expired reset link. Please request a new one.' })
+    }
+
+    if (!password || password.length < 6) {
+        return res.status(400).json({ error: 'Password must be at least 6 characters long' })
+    }
+
+    try {
+        // Set the session using the access token from the email link
+        const { error: sessionError } = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: accessToken, // Supabase may send both as same in some flows
+        })
+
+        if (sessionError) {
+            console.error('Session error:', sessionError)
+            return res.status(400).json({ error: 'Invalid or expired reset link. Please request a new one.' })
+        }
+
+        // Update the password
+        const { error: updateError } = await supabase.auth.updateUser({
+            password: password
+        })
+
+        if (updateError) {
+            console.error('Password update error:', updateError)
+            return res.status(400).json({ error: updateError.message || 'Failed to reset password' })
+        }
+
+        // Sign out after password reset
+        await supabase.auth.signOut()
+
+        res.json({ message: 'Password reset successfully' })
+    } catch (err) {
+        console.error('Reset password error:', err)
+        res.status(500).json({ error: 'Failed to reset password. Please try again.' })
+    }
+})
+
 // Plant disease diagnosis endpoint
 app.post('/api/diagnose', async (req, res) => {
     try {
