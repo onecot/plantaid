@@ -8,6 +8,8 @@ import Contact from "./pages/Contact"
 import AuthLayout from "./pages/AuthLayout"
 import LogIn from "./components/auth/LogIn"
 import SignUp from "./components/auth/SignUp"
+import ForgotPassword from "./components/auth/ForgotPassword"
+import ResetPassword from "./components/auth/ResetPassword"
 import ProtectedRoute from "./components/ProtectedRoute"
 import NotFound from "./pages/NotFound"
 import Dashboard from "./pages/Dashboard"
@@ -48,6 +50,8 @@ export default function App() {
 				<Route element={<AuthLayout />}>
 					<Route path="/login" element={<LogIn />} />
 					<Route path="/signup" element={<SignUp />} />
+					<Route path="/forgot-password" element={<ForgotPassword />} />
+					<Route path="/reset-password" element={<ResetPassword />} />
 				</Route>
 
 				{/* Protected routes */}

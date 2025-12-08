@@ -111,7 +111,7 @@ export default function Home() {
                                 diseaseIcon={<Droplets />}
                                 diseaseName="Late Blight"
                                 diseaseType="Fungal"
-                                diseaseDescription="A serious disease causing dark lesions on leaves and stems, eventually destroying the plant."
+                                diseaseDescription="A disease causing dark lesions on leaves and stems, eventually destroying the plant."
                                 affectedPlants={["Tomato", "Potato"]}
                             />
                             <Disease
