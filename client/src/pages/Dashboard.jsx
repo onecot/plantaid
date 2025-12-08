@@ -4,6 +4,7 @@ import OverviewCard from "../components/dashboard/OverviewCard"
 import Button from "../components/common/Button"
 import DetectionCard from "../components/dashboard/DetectionCard"
 import UploadImageModal from "../components/UploadImageModal"
+import ViewDiagnosisModal from "../components/ViewDiagnosisModal"
 import { Leaf, Worm, BadgePercent, History, Camera } from "lucide-react"
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
@@ -12,6 +13,8 @@ import { API_BASE } from "../utils/api"
 export default function Dashboard() {
     const navigate = useNavigate()
     const [isModalOpen, setIsModalOpen] = useState(false)
+    const [isViewModalOpen, setIsViewModalOpen] = useState(false)
+    const [selectedDiagnosis, setSelectedDiagnosis] = useState(null)
     const [diagnoses, setDiagnoses] = useState([])
     const [filteredDiagnoses, setFilteredDiagnoses] = useState([])
     const [isLoading, setIsLoading] = useState(true)
@@ -30,6 +33,11 @@ export default function Dashboard() {
             tabName: "Healthy",
             filter: "healthy",
             on: false
+        },
+        {
+            tabName: "No Leaf",
+            filter: "no_leaf",
+            on: false
         }
     ])
 
@@ -47,7 +55,7 @@ export default function Dashboard() {
     async function fetchDiagnoses() {
         try {
             const user = JSON.parse(localStorage.getItem('user'))
-            
+
             if (!user?.id) {
                 setIsLoading(false)
                 return
@@ -55,7 +63,7 @@ export default function Dashboard() {
 
             const response = await fetch(`${API_BASE}/api/diagnoses/${user.id}`)
             const data = await response.json()
-            
+
             if (data.success) {
                 setDiagnoses(data.data)
             }
@@ -69,25 +77,32 @@ export default function Dashboard() {
     function filterDiagnoses(filter) {
         if (filter === 'all') {
             setFilteredDiagnoses(diagnoses)
-        } else if (filter === 'diseased') {
-            const filtered = diagnoses.filter(d => d.has_leaf && d.disease && d.disease !== 'None')
-            setFilteredDiagnoses(filtered)
-        } else if (filter === 'healthy') {
-            const filtered = diagnoses.filter(d => !d.has_leaf || d.disease === 'None')
+        } else {
+            // Filter by type field (with fallback for existing data without type)
+            const filtered = diagnoses.filter(d => {
+                const type = d.type || computeType(d)
+                return type === filter
+            })
             setFilteredDiagnoses(filtered)
         }
     }
 
+    // Compute type from diagnosis data (for backward compatibility)
+    function computeType(d) {
+        if (!d.has_leaf) return 'no_leaf'
+        if (!d.disease || d.disease === 'None' || d.disease === 'Healthy') return 'healthy'
+        return 'diseased'
+    }
+
     function chooseTab(tabName) {
-        setHistoryTabs(prevHistoryTabs => prevHistoryTabs.map(thisTab =>
-            {
-                if(thisTab.tabName === tabName) { 
-                    thisTab.on = true
-                } else {
-                    thisTab.on = false
-                }
-                return thisTab
-            })
+        setHistoryTabs(prevHistoryTabs => prevHistoryTabs.map(thisTab => {
+            if (thisTab.tabName === tabName) {
+                thisTab.on = true
+            } else {
+                thisTab.on = false
+            }
+            return thisTab
+        })
         )
     }
 
@@ -96,13 +111,54 @@ export default function Dashboard() {
         navigate('/detect', { state: { imageFile } })
     }
 
+    function handleViewDiagnosis(diagnosis) {
+        setSelectedDiagnosis(diagnosis)
+        setIsViewModalOpen(true)
+    }
+
+    function handleCloseViewModal() {
+        setIsViewModalOpen(false)
+        setSelectedDiagnosis(null)
+    }
+
+    async function handleRemoveDiagnosis(diagnosis) {
+        if (!window.confirm('Are you sure you want to delete this diagnosis? This action cannot be undone.')) {
+            return
+        }
+
+        try {
+            const user = JSON.parse(localStorage.getItem('user'))
+
+            const response = await fetch(`${API_BASE}/api/diagnoses/${diagnosis.id}`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ userId: user?.id }),
+            })
+
+            const data = await response.json()
+
+            if (data.success) {
+                // Remove from local state
+                setDiagnoses(prev => prev.filter(d => d.id !== diagnosis.id))
+            } else {
+                alert(data.error?.message || 'Failed to delete diagnosis')
+            }
+        } catch (error) {
+            console.error('Delete error:', error)
+            alert('Failed to delete diagnosis. Please try again.')
+        }
+    }
+
     const historyTabsElements = historyTabs.map((historyTab, index) => <li key={index} className={`cursor-pointer px-2 py-1 rounded-full transition ${historyTab.on ? "bg-white hover:bg-white/80" : "hover:bg-gray-500/10"} ${historyTab.on ? "" : "text-gray-600 hover:text-gray-800"}`} onClick={() => chooseTab(historyTab.tabName)}>{historyTab.tabName}</li>)
 
-    // Calculate stats
+    // Calculate stats using type (with fallback)
     const totalScans = diagnoses.length
-    const healthyPlants = diagnoses.filter(d => !d.has_leaf || d.disease === 'None').length
-    const diseasedPlants = diagnoses.filter(d => d.has_leaf && d.disease && d.disease !== 'None').length
-    
+    const healthyPlants = diagnoses.filter(d => (d.type || computeType(d)) === 'healthy').length
+    const diseasedPlants = diagnoses.filter(d => (d.type || computeType(d)) === 'diseased').length
+    const noLeafScans = diagnoses.filter(d => (d.type || computeType(d)) === 'no_leaf').length
+
     // Calculate average confidence, excluding null/NaN values
     const validConfidences = diagnoses
         .map(d => parseFloat(d.confidence))
@@ -124,24 +180,24 @@ export default function Dashboard() {
                         <div className="mt-8 grid lg:grid-cols-4 grid-cols-2 gap-4">
                             <OverviewCard
                                 dataName="Total Scans"
-                                dataIcon={<History size={16}/>}
+                                dataIcon={<History size={16} />}
                                 dataNumber={totalScans.toString()}
                             />
                             <OverviewCard
                                 dataName="Healthy Plants"
-                                dataIcon={<Leaf size={16}/>}
+                                dataIcon={<Leaf size={16} />}
                                 dataColor="text-green-600"
                                 dataNumber={healthyPlants.toString()}
                             />
                             <OverviewCard
                                 dataName="Diseased Plants"
-                                dataIcon={<Worm size={16}/>}
+                                dataIcon={<Worm size={16} />}
                                 dataColor="text-red-600"
                                 dataNumber={diseasedPlants.toString()}
                             />
                             <OverviewCard
                                 dataName="Avg. Confidence"
-                                dataIcon={<BadgePercent size={16}/>}
+                                dataIcon={<BadgePercent size={16} />}
                                 dataColor="text-blue-600"
                                 dataNumber={avgConfidence}
                             />
@@ -157,7 +213,7 @@ export default function Dashboard() {
                         <div onClick={() => setIsModalOpen(true)} className="cursor-pointer">
                             <Button
                                 buttonName="New detection"
-                                buttonIcon={<Camera size={16}/>}
+                                buttonIcon={<Camera size={16} />}
                                 textColor="text-white"
                                 bgColor="bg-green-600"
                                 hoverBgColor="hover:bg-green-700"
@@ -195,6 +251,9 @@ export default function Dashboard() {
                                         })}
                                         image={diagnosis.image_url}
                                         percent={`${diagnosis.confidence}` || 'N/A'}
+                                        diagnosis={diagnosis}
+                                        onViewClick={handleViewDiagnosis}
+                                        onRemoveClick={handleRemoveDiagnosis}
                                     />
                                 ))
                             )}
@@ -208,6 +267,12 @@ export default function Dashboard() {
                 isOpen={isModalOpen}
                 onClose={() => setIsModalOpen(false)}
                 onUpload={handleUpload}
+            />
+
+            <ViewDiagnosisModal
+                isOpen={isViewModalOpen}
+                onClose={handleCloseViewModal}
+                diagnosis={selectedDiagnosis}
             />
         </>
     )

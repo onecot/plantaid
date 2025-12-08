@@ -1,7 +1,10 @@
 import { useState, useEffect } from 'react'
 
-import { Routes, Route, Navigate } from "react-router"
+import { Routes, Route } from "react-router"
 import Home from "./pages/Home"
+import About from "./pages/About"
+import Solution from "./pages/Solution"
+import Contact from "./pages/Contact"
 import AuthLayout from "./pages/AuthLayout"
 import LogIn from "./components/auth/LogIn"
 import SignUp from "./components/auth/SignUp"
@@ -14,7 +17,7 @@ import { useAuth } from "./contexts/AuthContext"
 
 function HomeRedirect() {
 	const { user, session } = useAuth()
-	
+
 	// If logged in, show dashboard at root
 	if (user && session) {
 		return (
@@ -23,7 +26,7 @@ function HomeRedirect() {
 			</ProtectedRoute>
 		)
 	}
-	
+
 	// Otherwise show home page
 	return <Home />
 }
@@ -36,12 +39,17 @@ export default function App() {
 				{/* Home - redirects to dashboard if logged in */}
 				<Route path="/" element={<HomeRedirect />} />
 
+				{/* Public pages */}
+				<Route path="/about" element={<About />} />
+				<Route path="/solution" element={<Solution />} />
+				<Route path="/contact" element={<Contact />} />
+
 				{/* Auth routes */}
 				<Route element={<AuthLayout />}>
 					<Route path="/login" element={<LogIn />} />
 					<Route path="/signup" element={<SignUp />} />
 				</Route>
-		
+
 				{/* Protected routes */}
 				<Route path="/detect" element={
 					<ProtectedRoute>
@@ -53,5 +61,5 @@ export default function App() {
 				<Route path="*" element={<NotFound />} />
 			</Routes>
 		</>
-  	)
+	)
 }
