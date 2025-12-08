@@ -75,7 +75,7 @@ app.post('/api/auth/signup', async (req, res) => {
             },
         },
     })
-    
+
     if (error) {
         // Customize error messages
         let friendlyError = 'Unable to create account. Please try again'
@@ -189,7 +189,7 @@ app.post('/api/diagnose', async (req, res) => {
 
         const aiMessage = response.choices[0].message
         const cleanContent = aiMessage.content.trim()
-        
+
         // Parse JSON response from AI
         let parsedResponse
         try {
@@ -200,7 +200,7 @@ app.post('/api/diagnose', async (req, res) => {
             } else if (jsonString.includes('```')) {
                 jsonString = jsonString.replace(/```\n?/g, '')
             }
-            
+
             parsedResponse = JSON.parse(jsonString.trim())
         } catch (parseError) {
             console.error('Failed to parse AI response:', cleanContent)
@@ -218,7 +218,7 @@ app.post('/api/diagnose', async (req, res) => {
         const hasLeaf = parsedResponse.hasLeaf === true
         const disease = parsedResponse.diagnosis?.disease || 'Unknown'
         const severity = disease === 'Healthy' ? 'No severity' : (parsedResponse.diagnosis?.severity || 'Unknown')
-        
+
         const responseData = {
             success: true,
             data: {
@@ -238,7 +238,7 @@ app.post('/api/diagnose', async (req, res) => {
                 },
             },
         }
-        
+
         res.json(responseData)
     } catch (err) {
         console.error('Diagnosis error:', err)
@@ -265,6 +265,17 @@ app.post('/api/diagnose/save', async (req, res) => {
             })
         }
 
+        // Compute type based on hasLeaf and disease
+        let type = 'no_leaf'
+        if (hasLeaf) {
+            const disease = diagnosis?.disease
+            if (!disease || disease === 'None' || disease === 'Healthy') {
+                type = 'healthy'
+            } else {
+                type = 'diseased'
+            }
+        }
+
         // Insert diagnosis record into Supabase (using admin client to bypass RLS)
         const { data, error } = await supabaseAdmin.from('diagnoses').insert({
             user_id: userId,
@@ -277,6 +288,7 @@ app.post('/api/diagnose/save', async (req, res) => {
             recommendations: recommendations,
             model: metadata?.model || null,
             tokens_used: metadata?.tokensUsed || 0,
+            type: type,
             created_at: new Date().toISOString(),
         }).select()
 
@@ -345,6 +357,59 @@ app.get('/api/diagnoses/:userId', async (req, res) => {
             error: {
                 message: err.message || 'Failed to fetch diagnoses',
                 code: 'FETCH_ERROR',
+                timestamp: new Date().toISOString(),
+            },
+        })
+    }
+})
+
+// Delete a diagnosis
+app.delete('/api/diagnoses/:diagnosisId', async (req, res) => {
+    try {
+        const { diagnosisId } = req.params
+        const { userId } = req.body
+
+        if (!userId) {
+            return res.status(400).json({
+                success: false,
+                error: { message: 'User ID is required', code: 'MISSING_USER_ID' },
+            })
+        }
+
+        // Delete diagnosis (only if it belongs to the user)
+        const { data, error } = await supabaseAdmin
+            .from('diagnoses')
+            .delete()
+            .eq('id', diagnosisId)
+            .eq('user_id', userId)
+            .select()
+
+        if (error) {
+            console.error('Supabase error:', error)
+            return res.status(500).json({
+                success: false,
+                error: { message: error.message, code: 'DATABASE_ERROR' },
+            })
+        }
+
+        if (!data || data.length === 0) {
+            return res.status(404).json({
+                success: false,
+                error: { message: 'Diagnosis not found or unauthorized', code: 'NOT_FOUND' },
+            })
+        }
+
+        res.json({
+            success: true,
+            message: 'Diagnosis deleted successfully',
+        })
+    } catch (err) {
+        console.error('Delete diagnosis error:', err)
+        res.status(500).json({
+            success: false,
+            error: {
+                message: err.message || 'Failed to delete diagnosis',
+                code: 'DELETE_ERROR',
                 timestamp: new Date().toISOString(),
             },
         })
