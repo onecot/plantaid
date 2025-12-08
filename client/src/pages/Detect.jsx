@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import Header from '../components/layout/Header'
 import Footer from '../components/layout/Footer'
+import Toast, { useToast } from '../components/common/Toast'
 import { Upload, Loader2, Image as ImageIcon, ArrowLeft, Save, Trash2 } from 'lucide-react'
 import { API_BASE } from '../utils/api'
 
@@ -16,6 +17,8 @@ export default function Detect() {
     const [isSaved, setIsSaved] = useState(false)
     const [showDiscardModal, setShowDiscardModal] = useState(false)
     const [isSaving, setIsSaving] = useState(false)
+    const [uploadError, setUploadError] = useState(null)
+    const { toast, showToast, hideToast } = useToast()
     const fileInputRef = useRef(null)
     const hasProcessedRef = useRef(false) // Track if image has been processed
     const base64ImageRef = useRef(null) // Store base64 image for saving
@@ -94,9 +97,12 @@ export default function Detect() {
     }
 
     function handleFile(file) {
+        // Clear any previous error
+        setUploadError(null)
+
         // Validate that it's an image
         if (!file.type.startsWith('image/')) {
-            alert('Please upload an image file')
+            setUploadError('Please upload an image file (PNG, JPG, JPEG, or GIF)')
             return
         }
         // Reset processing flag for new upload
@@ -115,7 +121,7 @@ export default function Detect() {
         }
 
         setUploadedImage(imageFile)
-        
+
         // Create preview
         const reader = new FileReader()
         reader.onloadend = () => {
@@ -126,7 +132,7 @@ export default function Detect() {
         // Start processing
         setIsProcessing(true)
         hasProcessedRef.current = true // Mark as processing
-        
+
         try {
             // Upload image to get URL (using base64 for now)
             const base64Image = await new Promise((resolve) => {
@@ -143,19 +149,19 @@ export default function Detect() {
                 },
                 body: JSON.stringify({ imageUrl: base64Image })
             })
-            
+
             const data = await response.json()
-            
+
             if (data.success) {
                 setResult(data.data)
                 base64ImageRef.current = base64Image // Store for later saving
             } else {
-                alert('Error: ' + (data.error?.message || 'Failed to analyze image'))
+                showToast('Error: ' + (data.error?.message || 'Failed to analyze image'), 'error')
                 setResult(null)
             }
         } catch (error) {
             console.error('Error analyzing image:', error)
-            alert('Failed to analyze image. Please try again.')
+            showToast('Failed to analyze image. Please try again.', 'error')
             setResult(null)
         } finally {
             setIsProcessing(false)
@@ -176,7 +182,7 @@ export default function Detect() {
 
     async function handleSave() {
         if (!result || !base64ImageRef.current) {
-            alert('No diagnosis to save')
+            showToast('No diagnosis to save', 'warning')
             return
         }
 
@@ -184,7 +190,7 @@ export default function Detect() {
         try {
             const user = JSON.parse(localStorage.getItem('user'))
             if (!user?.id) {
-                alert('Please log in to save diagnosis')
+                showToast('Please log in to save diagnosis', 'warning')
                 return
             }
 
@@ -205,13 +211,13 @@ export default function Detect() {
             const saveData = await saveResponse.json()
             if (saveData.success) {
                 setIsSaved(true)
-                alert('Diagnosis saved successfully!')
+                showToast('Diagnosis saved successfully!', 'success')
             } else {
-                alert('Failed to save diagnosis')
+                showToast('Failed to save diagnosis', 'error')
             }
         } catch (error) {
             console.error('Failed to save diagnosis:', error)
-            alert('Failed to save diagnosis. Please try again.')
+            showToast('Failed to save diagnosis. Please try again.', 'error')
         } finally {
             setIsSaving(false)
         }
@@ -247,18 +253,17 @@ export default function Detect() {
 
                     <div className="flex items-center justify-between mb-2">
                         <h1 className="text-4xl font-medium">Plant Disease Detection</h1>
-                        
+
                         {/* Save and Discard buttons - show only when there's a result */}
                         {result && !isProcessing && (
                             <div className="flex gap-2">
                                 <button
                                     onClick={handleSave}
                                     disabled={isSaved || isSaving}
-                                    className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition ${
-                                        isSaved
-                                            ? 'bg-gray-200 text-gray-500 cursor-not-allowed'
-                                            : 'bg-green-600 hover:bg-green-700 text-white cursor-pointer'
-                                    }`}
+                                    className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition ${isSaved
+                                        ? 'bg-gray-200 text-gray-500 cursor-not-allowed'
+                                        : 'bg-green-600 hover:bg-green-700 text-white cursor-pointer'
+                                        }`}
                                 >
                                     <Save size={16} />
                                     {isSaving ? 'Saving...' : isSaved ? 'Saved' : 'Save'}
@@ -278,17 +283,16 @@ export default function Detect() {
                     {/* No image uploaded yet */}
                     {!uploadedImage && !isProcessing && (
                         <div className="mt-8">
-                            <div 
+                            <div
                                 onDragEnter={handleDrag}
                                 onDragLeave={handleDrag}
                                 onDragOver={handleDrag}
                                 onDrop={handleDrop}
                                 onClick={openFileDialog}
-                                className={`bg-white rounded-xl p-16 text-center cursor-pointer transition-colors ${
-                                    dragActive 
-                                        ? 'border-2 border-green-500 bg-green-50' 
-                                        : 'border-2 border-dashed border-gray-300 hover:border-green-400 hover:bg-gray-50'
-                                }`}
+                                className={`bg-white rounded-xl p-16 text-center cursor-pointer transition-colors ${dragActive
+                                    ? 'border-2 border-green-500 bg-green-50'
+                                    : 'border-2 border-dashed border-gray-300 hover:border-green-400 hover:bg-gray-50'
+                                    }`}
                             >
                                 <Upload size={64} className="mx-auto text-gray-400 mb-4" />
                                 <h2 className="text-xl font-medium text-gray-800 mb-2">
@@ -300,6 +304,11 @@ export default function Detect() {
                                 <div className="text-sm text-gray-500">
                                     PNG, JPG, JPEG, GIF up to 10MB
                                 </div>
+                                {uploadError && (
+                                    <div className="mt-4 text-red-600 text-sm font-medium">
+                                        {uploadError}
+                                    </div>
+                                )}
                             </div>
                             <input
                                 ref={fileInputRef}
@@ -317,9 +326,9 @@ export default function Detect() {
                             {/* Image preview */}
                             <div className="bg-white rounded-xl p-6 border border-gray-200">
                                 <h2 className="text-lg font-medium mb-4">Uploaded Image</h2>
-                                <img 
-                                    src={imagePreview} 
-                                    alt="Uploaded plant" 
+                                <img
+                                    src={imagePreview}
+                                    alt="Uploaded plant"
                                     className="w-full rounded-lg object-contain max-h-96"
                                 />
                                 <p className="mt-4 text-sm text-gray-600 truncate" title={uploadedImage.name}>{uploadedImage.name}</p>
@@ -342,9 +351,9 @@ export default function Detect() {
                             {/* Image preview */}
                             <div className="bg-white rounded-xl p-6 border border-gray-200">
                                 <h2 className="text-lg font-medium mb-4">Uploaded Image</h2>
-                                <img 
-                                    src={imagePreview} 
-                                    alt="Uploaded plant" 
+                                <img
+                                    src={imagePreview}
+                                    alt="Uploaded plant"
                                     className="w-full rounded-lg object-contain max-h-96"
                                 />
                                 <p className="mt-4 text-sm text-gray-600 truncate" title={uploadedImage.name}>{uploadedImage.name}</p>
@@ -372,17 +381,16 @@ export default function Detect() {
                                         <div className="space-y-4">
                                             <div>
                                                 <p className="text-sm text-gray-600">Disease Detected</p>
-                                                <p className={`text-2xl font-semibold ${
-                                                    result.diagnosis.disease === 'Healthy' ? 'text-green-600' :
+                                                <p className={`text-2xl font-semibold ${result.diagnosis.disease === 'Healthy' ? 'text-green-600' :
                                                     result.diagnosis.disease === 'Undefined' ? 'text-gray-600' :
-                                                    'text-red-600'
-                                                }`}>{result.diagnosis.disease}</p>
+                                                        'text-red-600'
+                                                    }`}>{result.diagnosis.disease}</p>
                                             </div>
                                             <div>
                                                 <p className="text-sm text-gray-600">Confidence</p>
                                                 <div className="flex items-center gap-2 mt-1">
                                                     <div className="flex-1 bg-gray-200 rounded-full h-2">
-                                                        <div 
+                                                        <div
                                                             className="bg-green-600 h-2 rounded-full transition-all"
                                                             style={{ width: result.diagnosis.confidence }}
                                                         />
@@ -392,12 +400,11 @@ export default function Detect() {
                                             </div>
                                             <div>
                                                 <p className="text-sm text-gray-600">Severity</p>
-                                                <span className={`inline-block mt-1 px-3 py-1 rounded-full text-sm font-medium ${
-                                                    result.diagnosis.disease === 'Healthy' || result.diagnosis.severity === 'No severity' ? 'bg-gray-100 text-gray-600' :
+                                                <span className={`inline-block mt-1 px-3 py-1 rounded-full text-sm font-medium ${result.diagnosis.disease === 'Healthy' || result.diagnosis.severity === 'No severity' ? 'bg-gray-100 text-gray-600' :
                                                     result.diagnosis.severity === 'High' ? 'bg-red-100 text-red-800' :
-                                                    result.diagnosis.severity === 'Medium' ? 'bg-yellow-100 text-yellow-800' :
-                                                    'bg-green-100 text-green-800'
-                                                }`}>
+                                                        result.diagnosis.severity === 'Medium' ? 'bg-yellow-100 text-yellow-800' :
+                                                            'bg-green-100 text-green-800'
+                                                    }`}>
                                                     {result.diagnosis.disease === 'Healthy' ? 'No severity' : result.diagnosis.severity}
                                                 </span>
                                             </div>
@@ -439,28 +446,36 @@ export default function Detect() {
 
             {/* Discard Confirmation Modal */}
             {showDiscardModal && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+                <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50 p-4">
                     <div className="bg-white rounded-xl p-6 max-w-md w-full">
-                        <h2 className="text-xl font-semibold mb-4">Discard Diagnosis?</h2>
-                        <p className="text-gray-600 mb-6">
+                        <h2 className="text-lg font-semibold mb-2">Discard Diagnosis?</h2>
+                        <p className="text-sm text-gray-600 mb-6">
                             Are you sure you want to discard this diagnosis? This action cannot be undone and the results will be lost.
                         </p>
                         <div className="flex gap-3 justify-end">
                             <button
                                 onClick={cancelDiscard}
-                                className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg font-medium transition cursor-pointer"
+                                className="px-4 py-2.5 bg-gray-200 hover:bg-gray-300 text-gray-800 text-sm font-medium rounded-lg transition cursor-pointer"
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={confirmDiscard}
-                                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition cursor-pointer"
+                                className="px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg transition cursor-pointer"
                             >
                                 Discard
                             </button>
                         </div>
                     </div>
                 </div>
+            )}
+
+            {toast && (
+                <Toast
+                    message={toast.message}
+                    type={toast.type}
+                    onClose={hideToast}
+                />
             )}
         </>
     )

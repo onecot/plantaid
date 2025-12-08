@@ -5,6 +5,7 @@ import Button from "../components/common/Button"
 import DetectionCard from "../components/dashboard/DetectionCard"
 import UploadImageModal from "../components/UploadImageModal"
 import ViewDiagnosisModal from "../components/ViewDiagnosisModal"
+import Toast, { useToast } from "../components/common/Toast"
 import { Leaf, Worm, BadgePercent, History, Camera } from "lucide-react"
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
@@ -16,8 +17,11 @@ export default function Dashboard() {
     const [isViewModalOpen, setIsViewModalOpen] = useState(false)
     const [selectedDiagnosis, setSelectedDiagnosis] = useState(null)
     const [diagnoses, setDiagnoses] = useState([])
+    const { toast, showToast, hideToast } = useToast()
     const [filteredDiagnoses, setFilteredDiagnoses] = useState([])
     const [isLoading, setIsLoading] = useState(true)
+    const [deleteModalOpen, setDeleteModalOpen] = useState(false)
+    const [diagnosisToDelete, setDiagnosisToDelete] = useState(null)
     const [historyTabs, setHistoryTabs] = useState([
         {
             tabName: "All Scans",
@@ -121,15 +125,18 @@ export default function Dashboard() {
         setSelectedDiagnosis(null)
     }
 
-    async function handleRemoveDiagnosis(diagnosis) {
-        if (!window.confirm('Are you sure you want to delete this diagnosis? This action cannot be undone.')) {
-            return
-        }
+    function handleRemoveDiagnosis(diagnosis) {
+        setDiagnosisToDelete(diagnosis)
+        setDeleteModalOpen(true)
+    }
+
+    async function confirmDelete() {
+        if (!diagnosisToDelete) return
 
         try {
             const user = JSON.parse(localStorage.getItem('user'))
 
-            const response = await fetch(`${API_BASE}/api/diagnoses/${diagnosis.id}`, {
+            const response = await fetch(`${API_BASE}/api/diagnoses/${diagnosisToDelete.id}`, {
                 method: 'DELETE',
                 headers: {
                     'Content-Type': 'application/json',
@@ -141,23 +148,47 @@ export default function Dashboard() {
 
             if (data.success) {
                 // Remove from local state
-                setDiagnoses(prev => prev.filter(d => d.id !== diagnosis.id))
+                setDiagnoses(prev => prev.filter(d => d.id !== diagnosisToDelete.id))
             } else {
-                alert(data.error?.message || 'Failed to delete diagnosis')
+                showToast(data.error?.message || 'Failed to delete diagnosis', 'error')
             }
         } catch (error) {
             console.error('Delete error:', error)
-            alert('Failed to delete diagnosis. Please try again.')
+            showToast('Failed to delete diagnosis. Please try again.', 'error')
+        } finally {
+            setDeleteModalOpen(false)
+            setDiagnosisToDelete(null)
         }
     }
 
-    const historyTabsElements = historyTabs.map((historyTab, index) => <li key={index} className={`cursor-pointer px-2 py-1 rounded-full transition ${historyTab.on ? "bg-white hover:bg-white/80" : "hover:bg-gray-500/10"} ${historyTab.on ? "" : "text-gray-600 hover:text-gray-800"}`} onClick={() => chooseTab(historyTab.tabName)}>{historyTab.tabName}</li>)
+    function cancelDelete() {
+        setDeleteModalOpen(false)
+        setDiagnosisToDelete(null)
+    }
 
     // Calculate stats using type (with fallback)
     const totalScans = diagnoses.length
     const healthyPlants = diagnoses.filter(d => (d.type || computeType(d)) === 'healthy').length
     const diseasedPlants = diagnoses.filter(d => (d.type || computeType(d)) === 'diseased').length
     const noLeafScans = diagnoses.filter(d => (d.type || computeType(d)) === 'no_leaf').length
+
+    // Map filter to count for tab labels
+    const filterCounts = {
+        all: totalScans,
+        diseased: diseasedPlants,
+        healthy: healthyPlants,
+        no_leaf: noLeafScans
+    }
+
+    const historyTabsElements = historyTabs.map((historyTab, index) => (
+        <li
+            key={index}
+            className={`cursor-pointer px-2 py-1 rounded-full transition ${historyTab.on ? "bg-white hover:bg-white/80" : "hover:bg-gray-500/10"} ${historyTab.on ? "" : "text-gray-600 hover:text-gray-800"}`}
+            onClick={() => chooseTab(historyTab.tabName)}
+        >
+            {historyTab.tabName} ({filterCounts[historyTab.filter]})
+        </li>
+    ))
 
     // Calculate average confidence, excluding null/NaN values
     const validConfidences = diagnoses
@@ -273,7 +304,42 @@ export default function Dashboard() {
                 isOpen={isViewModalOpen}
                 onClose={handleCloseViewModal}
                 diagnosis={selectedDiagnosis}
+                onRemove={handleRemoveDiagnosis}
             />
+
+            {toast && (
+                <Toast
+                    message={toast.message}
+                    type={toast.type}
+                    onClose={hideToast}
+                />
+            )}
+
+            {/* Delete Confirmation Modal */}
+            {deleteModalOpen && (
+                <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50 p-4">
+                    <div className="bg-white rounded-xl p-6 max-w-md w-full shadow-xl">
+                        <h2 className="text-lg font-semibold mb-2">Delete Diagnosis?</h2>
+                        <p className="text-sm text-gray-600 mb-6">
+                            Are you sure you want to delete this diagnosis? This action cannot be undone.
+                        </p>
+                        <div className="flex gap-3 justify-end">
+                            <button
+                                onClick={cancelDelete}
+                                className="px-4 py-2.5 bg-gray-200 hover:bg-gray-300 text-gray-800 text-sm font-medium rounded-lg transition cursor-pointer"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={confirmDelete}
+                                className="px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg transition cursor-pointer"
+                            >
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </>
     )
 }

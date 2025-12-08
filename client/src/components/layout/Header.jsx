@@ -8,6 +8,7 @@ export default function Header() {
     const [isLog, setIsLog] = useState(false)
     const [open, setOpen] = useState(false)
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+    const [logoutModalOpen, setLogoutModalOpen] = useState(false)
     const dropdownRef = useRef(null)
     const mobileMenuRef = useRef(null)
     const { user, session, logout } = useAuth()
@@ -65,7 +66,16 @@ export default function Header() {
         }
     }, [mobileMenuOpen])
 
-    async function handleLogOut() {
+    function showLogoutModal() {
+        setLogoutModalOpen(true)
+        setOpen(false)
+    }
+
+    function cancelLogout() {
+        setLogoutModalOpen(false)
+    }
+
+    async function confirmLogout() {
         try {
             const authApiUrl = import.meta.env.DEV ? 'http://localhost:3000' : 'https://plant-aid-server-peach.vercel.app'
             await fetch(`${authApiUrl}/api/auth/logout`, { method: 'POST' })
@@ -74,7 +84,7 @@ export default function Header() {
         } catch (e) {
             console.error('Logout failed:', e.message)
         } finally {
-            setOpen(false)
+            setLogoutModalOpen(false)
             setMobileMenuOpen(false)
             navigate("/")
         }
@@ -112,6 +122,7 @@ export default function Header() {
                                     <Link to="/about" className="sm:block hidden px-4 py-2 hover:bg-gray-100 rounded-lg transition-colors">About</Link>
                                     <Link to="/solution" className="sm:block hidden px-4 py-2 hover:bg-gray-100 rounded-lg transition-colors">Solution</Link>
                                     <Link to="/contact" className="sm:block hidden px-4 py-2 hover:bg-gray-100 rounded-lg transition-colors">Contact</Link>
+                                    <Link to="/signup" className="sm:block hidden ml-2 px-4 py-2.5 bg-green-600 hover:bg-green-700 text-white text-sm font-medium rounded-lg transition-colors">Sign up</Link>
                                 </>
                             )}
                             {isLog && (
@@ -124,7 +135,7 @@ export default function Header() {
                                         <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-lg shadow-md py-2 z-50">
                                             <Link onClick={closeDropdown} to="/" className="block px-4 py-2 text-sm hover:bg-gray-50 transition-colors">Dashboard</Link>
                                             <Link onClick={closeDropdown} to="/profile" className="block px-4 py-2 text-sm hover:bg-gray-50 transition-colors">Profile</Link>
-                                            <button onClick={handleLogOut} className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors flex flex-row items-center gap-2 cursor-pointer">
+                                            <button onClick={showLogoutModal} className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors flex flex-row items-center gap-2 cursor-pointer">
                                                 <LogOut size={14} />
                                                 Logout
                                             </button>
@@ -149,7 +160,7 @@ export default function Header() {
                 <>
                     {/* Mobile Sidebar Overlay */}
                     <div
-                        className={`fixed inset-0 bg-black/50 z-[60] sm:hidden transition-opacity duration-300 ${mobileMenuOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+                        className={`fixed inset-0 bg-black/30 z-[60] sm:hidden transition-opacity duration-300 ${mobileMenuOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
                         onClick={closeMobileMenu}
                     />
 
@@ -249,7 +260,7 @@ export default function Header() {
                                         </Link>
                                         <div className="pt-4 border-t border-gray-200 mt-4">
                                             <button
-                                                onClick={handleLogOut}
+                                                onClick={showLogoutModal}
                                                 className="w-full px-4 py-3 text-red-600 hover:bg-red-50 rounded-lg transition-colors flex items-center gap-2 cursor-pointer"
                                             >
                                                 <LogOut size={18} />
@@ -263,6 +274,35 @@ export default function Header() {
                     </div>
                 </>,
                 document.body
+            )}
+
+            {/* Logout Confirmation Modal */}
+            {logoutModalOpen && (
+                <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-[70] p-4">
+                    <div className="bg-white rounded-xl p-6 max-w-md w-full shadow-xl">
+                        <div className="flex items-center gap-3 mb-4">
+                            <LogOut className="text-red-600" size={24} />
+                            <h2 className="text-lg font-semibold">Log Out?</h2>
+                        </div>
+                        <p className="text-sm text-gray-600 mb-6">
+                            Are you sure you want to log out of your account?
+                        </p>
+                        <div className="flex gap-3 justify-end">
+                            <button
+                                onClick={cancelLogout}
+                                className="px-4 py-2.5 bg-gray-200 hover:bg-gray-300 text-gray-800 text-sm font-medium rounded-lg transition cursor-pointer"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={confirmLogout}
+                                className="px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg transition cursor-pointer"
+                            >
+                                Log Out
+                            </button>
+                        </div>
+                    </div>
+                </div>
             )}
         </>
     )

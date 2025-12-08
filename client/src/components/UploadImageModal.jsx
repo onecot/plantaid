@@ -5,6 +5,7 @@ export default function UploadImageModal({ isOpen, onClose, onUpload }) {
     const [dragActive, setDragActive] = useState(false)
     const [selectedImage, setSelectedImage] = useState(null)
     const [preview, setPreview] = useState(null)
+    const [error, setError] = useState(null)
     const fileInputRef = useRef(null)
 
     function handleDrag(e) {
@@ -36,9 +37,12 @@ export default function UploadImageModal({ isOpen, onClose, onUpload }) {
     }
 
     function handleFile(file) {
+        // Clear previous error
+        setError(null)
+
         // Validate that it's an image
         if (!file.type.startsWith('image/')) {
-            alert('Please upload an image file')
+            setError('Please upload an image file (PNG, JPG, JPEG, or GIF)')
             return
         }
 
@@ -63,6 +67,7 @@ export default function UploadImageModal({ isOpen, onClose, onUpload }) {
         setSelectedImage(null)
         setPreview(null)
         setDragActive(false)
+        setError(null)
         onClose()
     }
 
@@ -73,13 +78,13 @@ export default function UploadImageModal({ isOpen, onClose, onUpload }) {
     if (!isOpen) return null
 
     return (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50 p-4">
             <div className="bg-white rounded-xl shadow-xl max-w-md w-full">
                 {/* Header */}
                 <div className="flex items-center justify-between p-6 border-b border-gray-200">
-                    <h2 className="text-xl font-semibold text-gray-800">Upload Image for Detection</h2>
+                    <h2 className="text-lg font-semibold text-gray-800">Upload Image for Detection</h2>
                     <button onClick={handleClose} className="text-gray-400 hover:text-gray-600 transition cursor-pointer">
-                        <X size={24} />
+                        <X size={20} />
                     </button>
                 </div>
 
@@ -122,6 +127,16 @@ export default function UploadImageModal({ isOpen, onClose, onUpload }) {
                         )}
                     </div>
 
+                    {/* Error message */}
+                    {error && (
+                        <div className="mt-3 text-red-600 text-sm font-medium flex items-center gap-2">
+                            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                            </svg>
+                            {error}
+                        </div>
+                    )}
+
                     <input
                         ref={fileInputRef}
                         type="file"
@@ -134,15 +149,15 @@ export default function UploadImageModal({ isOpen, onClose, onUpload }) {
                 <div className="flex justify-end gap-3 p-6 border-t border-gray-200">
                     <button
                         onClick={handleClose}
-                        className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium rounded-lg transition cursor-pointer"
+                        className="px-4 py-2.5 bg-gray-200 hover:bg-gray-300 text-gray-700 text-sm font-medium rounded-lg transition cursor-pointer"
                     >
                         Cancel
                     </button>
                     <button
                         onClick={handleUploadClick}
                         disabled={!selectedImage}
-                        className={`px-4 py-2 font-medium rounded-lg transition ${selectedImage
-                            ? 'bg-green-600 hover:bg-green-700 text-white'
+                        className={`px-4 py-2.5 text-sm font-medium rounded-lg transition ${selectedImage
+                            ? 'bg-green-600 hover:bg-green-700 text-white cursor-pointer'
                             : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                             }`}
                     >
