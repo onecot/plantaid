@@ -1,6 +1,6 @@
-import { X, Leaf, AlertTriangle, CheckCircle } from 'lucide-react'
+import { X, Leaf, AlertTriangle, CheckCircle, Trash2 } from 'lucide-react'
 
-export default function ViewDiagnosisModal({ isOpen, onClose, diagnosis }) {
+export default function ViewDiagnosisModal({ isOpen, onClose, diagnosis, onRemove }) {
     if (!isOpen || !diagnosis) return null
 
     // Determine severity badge color
@@ -33,7 +33,7 @@ export default function ViewDiagnosisModal({ isOpen, onClose, diagnosis }) {
     const recommendations = diagnosis.recommendations || []
 
     return (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50 p-4">
             <div className="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
                 {/* Header */}
                 <div className="flex items-center justify-between p-6 border-b border-gray-200">
@@ -41,13 +41,13 @@ export default function ViewDiagnosisModal({ isOpen, onClose, diagnosis }) {
                         <div className="p-2 bg-green-100 rounded-lg">
                             <Leaf size={20} className="text-green-600" />
                         </div>
-                        <h2 className="text-xl font-semibold text-gray-800">Diagnosis Details</h2>
+                        <h2 className="text-lg font-semibold text-gray-800">Diagnosis Details</h2>
                     </div>
                     <button
                         onClick={onClose}
                         className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition cursor-pointer"
                     >
-                        <X size={24} />
+                        <X size={20} />
                     </button>
                 </div>
 
@@ -138,10 +138,19 @@ export default function ViewDiagnosisModal({ isOpen, onClose, diagnosis }) {
                 </div>
 
                 {/* Footer */}
-                <div className="flex justify-end p-6 border-t border-gray-200">
+                <div className="flex justify-between p-6 border-t border-gray-200">
+                    {onRemove && (
+                        <button
+                            onClick={() => { onRemove(diagnosis); onClose(); }}
+                            className="px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg transition cursor-pointer flex items-center gap-2"
+                        >
+                            <Trash2 size={16} />
+                            Remove
+                        </button>
+                    )}
                     <button
                         onClick={onClose}
-                        className="px-6 py-2.5 bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium rounded-lg transition cursor-pointer"
+                        className={`px-6 py-2.5 bg-gray-200 hover:bg-gray-300 text-gray-700 text-sm font-medium rounded-lg transition cursor-pointer ${!onRemove ? 'ml-auto' : ''}`}
                     >
                         Close
                     </button>
