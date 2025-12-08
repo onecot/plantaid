@@ -11,11 +11,15 @@ CREATE TABLE IF NOT EXISTS diagnoses (
     recommendations JSONB,
     model TEXT,
     tokens_used INTEGER DEFAULT 0,
+    type TEXT CHECK (type IN ('diseased', 'healthy', 'no_leaf')),
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 -- Create index for faster queries by user_id
 CREATE INDEX IF NOT EXISTS idx_diagnoses_user_id ON diagnoses(user_id);
+
+-- Create index for filtering by type
+CREATE INDEX IF NOT EXISTS idx_diagnoses_type ON diagnoses(type);
 
 -- Create index for filtering by created_at
 CREATE INDEX IF NOT EXISTS idx_diagnoses_created_at ON diagnoses(created_at DESC);
