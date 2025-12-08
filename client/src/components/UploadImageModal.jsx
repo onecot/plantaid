@@ -43,7 +43,7 @@ export default function UploadImageModal({ isOpen, onClose, onUpload }) {
         }
 
         setSelectedImage(file)
-        
+
         // Create preview
         const reader = new FileReader()
         reader.onloadend = () => {
@@ -73,8 +73,8 @@ export default function UploadImageModal({ isOpen, onClose, onUpload }) {
     if (!isOpen) return null
 
     return (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+            <div className="bg-white rounded-xl shadow-xl max-w-md w-full">
                 {/* Header */}
                 <div className="flex items-center justify-between p-6 border-b border-gray-200">
                     <h2 className="text-xl font-semibold text-gray-800">Upload Image for Detection</h2>
@@ -92,17 +92,16 @@ export default function UploadImageModal({ isOpen, onClose, onUpload }) {
                         onDragOver={handleDrag}
                         onDrop={handleDrop}
                         onClick={openFileDialog}
-                        className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors ${
-                            dragActive 
-                                ? 'border-green-500 bg-green-50' 
-                                : 'border-gray-300 hover:border-green-400 hover:bg-gray-50'
-                        }`}
+                        className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors ${dragActive
+                            ? 'border-green-500 bg-green-50'
+                            : 'border-gray-300 hover:border-green-400 hover:bg-gray-50'
+                            }`}
                     >
                         {preview ? (
                             <div className="space-y-4">
-                                <img 
-                                    src={preview} 
-                                    alt="Preview" 
+                                <img
+                                    src={preview}
+                                    alt="Preview"
                                     className="max-h-48 mx-auto rounded-lg object-contain"
                                 />
                                 <p className="text-sm text-gray-600 truncate" title={selectedImage?.name}>{selectedImage?.name}</p>
@@ -131,23 +130,21 @@ export default function UploadImageModal({ isOpen, onClose, onUpload }) {
                         className="hidden"
                     />
                 </div>
-
                 {/* Footer */}
                 <div className="flex justify-end gap-3 p-6 border-t border-gray-200">
                     <button
                         onClick={handleClose}
-                        className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition cursor-pointer"
+                        className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium rounded-lg transition cursor-pointer"
                     >
                         Cancel
                     </button>
                     <button
                         onClick={handleUploadClick}
                         disabled={!selectedImage}
-                        className={`px-4 py-2 rounded-lg transition ${
-                            selectedImage
-                                ? 'bg-green-600 hover:bg-green-700 text-white'
-                                : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                        }`}
+                        className={`px-4 py-2 font-medium rounded-lg transition ${selectedImage
+                            ? 'bg-green-600 hover:bg-green-700 text-white'
+                            : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                            }`}
                     >
                         Upload & Detect
                     </button>
