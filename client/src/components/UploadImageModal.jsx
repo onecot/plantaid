@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { X, Upload, Image as ImageIcon } from 'lucide-react'
 
 export default function UploadImageModal({ isOpen, onClose, onUpload }) {
@@ -7,6 +7,23 @@ export default function UploadImageModal({ isOpen, onClose, onUpload }) {
     const [preview, setPreview] = useState(null)
     const [error, setError] = useState(null)
     const fileInputRef = useRef(null)
+
+    // Handle Escape key to close modal
+    useEffect(() => {
+        function handleKeyDown(e) {
+            if (e.key === 'Escape') {
+                handleClose()
+            }
+        }
+
+        if (isOpen) {
+            document.addEventListener('keydown', handleKeyDown)
+        }
+
+        return () => {
+            document.removeEventListener('keydown', handleKeyDown)
+        }
+    }, [isOpen])
 
     function handleDrag(e) {
         e.preventDefault()
@@ -78,8 +95,14 @@ export default function UploadImageModal({ isOpen, onClose, onUpload }) {
     if (!isOpen) return null
 
     return (
-        <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-xl shadow-xl max-w-md w-full">
+        <div
+            className="fixed inset-0 bg-black/30 flex items-center justify-center z-50 p-4"
+            onClick={handleClose}
+        >
+            <div
+                className="bg-white rounded-xl shadow-xl max-w-md w-full"
+                onClick={(e) => e.stopPropagation()}
+            >
                 {/* Header */}
                 <div className="flex items-center justify-between p-6 border-b border-gray-200">
                     <h2 className="text-lg font-semibold text-gray-800">Upload Image for Detection</h2>
