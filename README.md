@@ -84,8 +84,21 @@ plantaid/
 │   │   ├── services/          # API service layer
 │   │   └── utils/             # Utility functions
 │   └── ...
-├── server/                    # Express backend
-│   ├── index.js               # Main server file with all endpoints
+├── server/                    # Express backend (MVC architecture)
+│   ├── config/
+│   │   └── supabase.js        # Database client initialization
+│   ├── models/
+│   │   ├── User.js            # Auth-related database operations
+│   │   └── Diagnosis.js       # Diagnosis CRUD operations
+│   ├── controllers/
+│   │   ├── authController.js  # Login, signup, password handlers
+│   │   └── diagnosisController.js  # Diagnosis handlers
+│   ├── routes/
+│   │   ├── authRoutes.js      # /api/auth/* routes
+│   │   └── diagnosisRoutes.js # /api/diagnose/* routes
+│   ├── services/
+│   │   └── aiService.js       # Hugging Face AI integration
+│   ├── index.js               # App entry point & middleware
 │   └── supabase-schema.sql    # Database schema
 └── README.md
 ```
