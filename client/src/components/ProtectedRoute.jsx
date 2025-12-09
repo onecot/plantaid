@@ -1,11 +1,12 @@
 import { Navigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
+import LoadingSpinner from './common/LoadingSpinner'
 
 export default function ProtectedRoute({ children }) {
 	const { user, session, loading } = useAuth()
 
 	if (loading) {
-		return <div className="flex items-center justify-center min-h-screen">Loading...</div>
+		return <LoadingSpinner fullPage text="Loading..." />
 	}
 
 	if (!user || !session) {

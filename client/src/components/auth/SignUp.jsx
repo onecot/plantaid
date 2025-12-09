@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Leaf, User, Mail, Lock } from "lucide-react"
+import { Leaf, User, Mail, Lock, Loader2 } from "lucide-react"
 import { Link } from "react-router"
 import { useAuth } from '../../contexts/AuthContext'
 
@@ -39,12 +39,12 @@ export default function SignUp() {
             } catch (jsonErr) {
                 throw new Error('Unable to connect to server. Please check your internet connection')
             }
-            if(!res.ok || !data.user || !data.session) throw new Error(data?.error || 'Unable to create account. Please try again')
+            if (!res.ok || !data.user || !data.session) throw new Error(data?.error || 'Unable to create account. Please try again')
 
             // Use AuthContext login to update global state
             login(data.user, data.session)
             navigate('/')
-        } catch(e) {
+        } catch (e) {
             setError(e.message)
         } finally {
             setLoading(false)
@@ -85,11 +85,22 @@ export default function SignUp() {
                     <input className="block w-full bg-gray-100 rounded-lg mt-1 h-9 pl-10 pr-4 text-sm transition" type="password" name="confirm-password" id="confirm-password" placeholder="••••••••" required />
                 </div>
 
-                <button className="cursor-pointer mt-8 w-full bg-green-600 hover:bg-green-700 transition text-white text-sm font-medium h-9 rounded-lg" type="submit">
-                    Sign up
+                <button
+                    disabled={loading}
+                    className="cursor-pointer mt-8 w-full bg-green-600 hover:bg-green-700 disabled:bg-green-400 transition text-white text-sm font-medium h-9 rounded-lg flex items-center justify-center gap-2"
+                    type="submit"
+                >
+                    {loading ? (
+                        <>
+                            <Loader2 size={16} className="animate-spin" />
+                            Creating account...
+                        </>
+                    ) : (
+                        'Sign up'
+                    )}
                 </button>
             </form>
-            
+
             <p className="text-sm mt-8">
                 Already have an account? <Link to="/login" className="text-sm text-green-600 font-medium hover:underline">Log in</Link>
             </p>

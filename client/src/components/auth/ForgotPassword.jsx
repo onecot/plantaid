@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Leaf, Mail, ArrowLeft, CheckCircle } from "lucide-react"
+import { Leaf, Mail, ArrowLeft, CheckCircle, Loader2 } from "lucide-react"
 import { Link } from "react-router"
 
 export default function ForgotPassword() {
@@ -71,11 +71,18 @@ export default function ForgotPassword() {
                 </p>
 
                 <button
-                    className="cursor-pointer mt-6 w-full bg-green-600 hover:bg-green-700 transition text-white text-sm font-medium h-9 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="cursor-pointer mt-6 w-full bg-green-600 hover:bg-green-700 disabled:bg-green-400 transition text-white text-sm font-medium h-9 rounded-lg flex items-center justify-center gap-2"
                     type="submit"
                     disabled={loading}
                 >
-                    {loading ? 'Sending...' : 'Send reset link'}
+                    {loading ? (
+                        <>
+                            <Loader2 size={16} className="animate-spin" />
+                            Sending...
+                        </>
+                    ) : (
+                        'Send reset link'
+                    )}
                 </button>
             </form>
 
