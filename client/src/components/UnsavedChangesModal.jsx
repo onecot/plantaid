@@ -1,14 +1,38 @@
+import { useEffect } from 'react'
 import { X } from 'lucide-react'
 
 /**
  * UnsavedChangesModal - Warning modal when user tries to close with unsaved changes
  */
 export default function UnsavedChangesModal({ isOpen, onDiscard, onCancel, onSave, isSaving }) {
+    // Handle Escape key to cancel
+    useEffect(() => {
+        function handleKeyDown(e) {
+            if (e.key === 'Escape') {
+                onCancel()
+            }
+        }
+
+        if (isOpen) {
+            document.addEventListener('keydown', handleKeyDown)
+        }
+
+        return () => {
+            document.removeEventListener('keydown', handleKeyDown)
+        }
+    }, [isOpen, onCancel])
+
     if (!isOpen) return null
 
     return (
-        <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-[60] p-4">
-            <div className="bg-white rounded-xl p-6 max-w-md w-full shadow-xl">
+        <div
+            className="fixed inset-0 bg-black/30 flex items-center justify-center z-[60] p-4"
+            onClick={onCancel}
+        >
+            <div
+                className="bg-white rounded-xl p-6 max-w-md w-full shadow-xl"
+                onClick={(e) => e.stopPropagation()}
+            >
                 <div className="flex items-center justify-between mb-4">
                     <h2 className="text-lg font-semibold text-gray-800">Unsaved Changes</h2>
                     <button

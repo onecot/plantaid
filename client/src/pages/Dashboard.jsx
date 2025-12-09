@@ -168,6 +168,23 @@ export default function Dashboard() {
         setDiagnosisToDelete(null)
     }
 
+    // Handle Escape key for delete modal
+    useEffect(() => {
+        function handleKeyDown(e) {
+            if (e.key === 'Escape' && deleteModalOpen) {
+                cancelDelete()
+            }
+        }
+
+        if (deleteModalOpen) {
+            document.addEventListener('keydown', handleKeyDown)
+        }
+
+        return () => {
+            document.removeEventListener('keydown', handleKeyDown)
+        }
+    }, [deleteModalOpen])
+
     // Calculate stats using type (with fallback)
     const totalScans = diagnoses.length
     const healthyPlants = diagnoses.filter(d => (d.type || computeType(d)) === 'healthy').length
@@ -329,8 +346,14 @@ export default function Dashboard() {
 
             {/* Delete Confirmation Modal */}
             {deleteModalOpen && (
-                <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50 p-4">
-                    <div className="bg-white rounded-xl p-6 max-w-md w-full shadow-xl">
+                <div
+                    className="fixed inset-0 bg-black/30 flex items-center justify-center z-50 p-4"
+                    onClick={cancelDelete}
+                >
+                    <div
+                        className="bg-white rounded-xl p-6 max-w-md w-full shadow-xl"
+                        onClick={(e) => e.stopPropagation()}
+                    >
                         <h2 className="text-lg font-semibold mb-2">Delete Diagnosis?</h2>
                         <p className="text-sm text-gray-600 mb-6">
                             Are you sure you want to delete this diagnosis? This action cannot be undone.

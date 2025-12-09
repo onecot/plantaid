@@ -258,6 +258,23 @@ export default function Detect() {
         setShowDiscardModal(false)
     }
 
+    // Handle Escape key for discard modal
+    useEffect(() => {
+        function handleKeyDown(e) {
+            if (e.key === 'Escape' && showDiscardModal) {
+                cancelDiscard()
+            }
+        }
+
+        if (showDiscardModal) {
+            document.addEventListener('keydown', handleKeyDown)
+        }
+
+        return () => {
+            document.removeEventListener('keydown', handleKeyDown)
+        }
+    }, [showDiscardModal])
+
     function handleBackToDashboard() {
         // If there's a result that hasn't been saved, show confirmation
         if (result && !isSaved) {
@@ -494,8 +511,14 @@ export default function Detect() {
 
             {/* Discard Confirmation Modal */}
             {showDiscardModal && (
-                <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50 p-4">
-                    <div className="bg-white rounded-xl p-6 max-w-md w-full">
+                <div
+                    className="fixed inset-0 bg-black/30 flex items-center justify-center z-50 p-4"
+                    onClick={cancelDiscard}
+                >
+                    <div
+                        className="bg-white rounded-xl p-6 max-w-md w-full"
+                        onClick={(e) => e.stopPropagation()}
+                    >
                         <h2 className="text-lg font-semibold mb-2">Discard Diagnosis?</h2>
                         <p className="text-sm text-gray-600 mb-6">
                             Are you sure you want to discard this diagnosis? This action cannot be undone and the results will be lost.

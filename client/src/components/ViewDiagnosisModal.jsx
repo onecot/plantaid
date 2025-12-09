@@ -52,6 +52,23 @@ export default function ViewDiagnosisModal({ isOpen, onClose, diagnosis, onRemov
         }
     }, [isOpen, hasChanges])
 
+    // Handle Escape key to close modal
+    useEffect(() => {
+        function handleKeyDown(e) {
+            if (e.key === 'Escape') {
+                handleClose()
+            }
+        }
+
+        if (isOpen) {
+            document.addEventListener('keydown', handleKeyDown)
+        }
+
+        return () => {
+            document.removeEventListener('keydown', handleKeyDown)
+        }
+    }, [isOpen, hasChanges])
+
     const handleRecommendationChange = useCallback((index, newValue) => {
         setEditedRecommendations(prev => {
             const updated = [...prev]
@@ -154,8 +171,14 @@ export default function ViewDiagnosisModal({ isOpen, onClose, diagnosis, onRemov
 
     return (
         <>
-            <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50 p-4">
-                <div className="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+            <div
+                className="fixed inset-0 bg-black/30 flex items-center justify-center z-50 p-4"
+                onClick={handleClose}
+            >
+                <div
+                    className="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col"
+                    onClick={(e) => e.stopPropagation()}
+                >
                     {/* Header */}
                     <div className="flex items-center justify-between p-6 border-b border-gray-200">
                         <div className="flex items-center gap-3">
@@ -291,8 +314,8 @@ export default function ViewDiagnosisModal({ isOpen, onClose, diagnosis, onRemov
                                 onClick={handleSave}
                                 disabled={!hasChanges || isSaving}
                                 className={`px-4 py-2.5 text-sm font-medium rounded-lg transition flex items-center gap-2 ${hasChanges && !isSaving
-                                        ? 'bg-green-600 hover:bg-green-700 text-white cursor-pointer'
-                                        : 'bg-gray-200 text-gray-500 cursor-not-allowed'
+                                    ? 'bg-green-600 hover:bg-green-700 text-white cursor-pointer'
+                                    : 'bg-gray-200 text-gray-500 cursor-not-allowed'
                                     }`}
                             >
                                 <Save size={16} />
