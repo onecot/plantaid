@@ -305,6 +305,14 @@ export default function Dashboard() {
                 onClose={handleCloseViewModal}
                 diagnosis={selectedDiagnosis}
                 onRemove={handleRemoveDiagnosis}
+                showToast={showToast}
+                onUpdate={(updatedDiagnosis) => {
+                    // Update local state with updated diagnosis
+                    setDiagnoses(prev => prev.map(d =>
+                        d.id === updatedDiagnosis.id ? updatedDiagnosis : d
+                    ))
+                    setSelectedDiagnosis(updatedDiagnosis)
+                }}
             />
 
             {toast && (
