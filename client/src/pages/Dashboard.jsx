@@ -6,6 +6,7 @@ import DetectionCard from "../components/dashboard/DetectionCard"
 import UploadImageModal from "../components/UploadImageModal"
 import ViewDiagnosisModal from "../components/ViewDiagnosisModal"
 import Toast, { useToast } from "../components/common/Toast"
+import LoadingSpinner from "../components/common/LoadingSpinner"
 import { Leaf, Worm, BadgePercent, History, Camera } from "lucide-react"
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
@@ -149,6 +150,7 @@ export default function Dashboard() {
             if (data.success) {
                 // Remove from local state
                 setDiagnoses(prev => prev.filter(d => d.id !== diagnosisToDelete.id))
+                showToast('Diagnosis deleted successfully!', 'success')
             } else {
                 showToast(data.error?.message || 'Failed to delete diagnosis', 'error')
             }
@@ -263,7 +265,9 @@ export default function Dashboard() {
                         {/* Past Detections */}
                         <div className="mt-8 grid xl:grid-cols-4 lg:grid-cols-3 sm:grid-cols-2 grid-cols-1 sm:gap-8 gap-4">
                             {isLoading ? (
-                                <p className="text-gray-600 col-span-full text-center py-8">Loading your diagnoses...</p>
+                                <div className="col-span-full py-8">
+                                    <LoadingSpinner size="lg" text="Loading your diagnoses..." />
+                                </div>
                             ) : filteredDiagnoses.length === 0 ? (
                                 <p className="text-gray-600 col-span-full text-center py-8">No diagnoses found. Start by uploading a plant image!</p>
                             ) : (

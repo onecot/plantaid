@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { Leaf, Lock, CheckCircle } from "lucide-react"
+import { Leaf, Lock, CheckCircle, Loader2 } from "lucide-react"
 import { Link } from "react-router"
 
 export default function ResetPassword() {
@@ -114,11 +114,18 @@ export default function ResetPassword() {
                 </div>
 
                 <button
-                    className="cursor-pointer mt-8 w-full bg-green-600 hover:bg-green-700 transition text-white text-sm font-medium h-9 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="cursor-pointer mt-8 w-full bg-green-600 hover:bg-green-700 disabled:bg-green-400 transition text-white text-sm font-medium h-9 rounded-lg flex items-center justify-center gap-2"
                     type="submit"
                     disabled={loading}
                 >
-                    {loading ? 'Resetting...' : 'Reset password'}
+                    {loading ? (
+                        <>
+                            <Loader2 size={16} className="animate-spin" />
+                            Resetting...
+                        </>
+                    ) : (
+                        'Reset password'
+                    )}
                 </button>
             </form>
         </>

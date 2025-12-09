@@ -258,6 +258,15 @@ export default function Detect() {
         setShowDiscardModal(false)
     }
 
+    function handleBackToDashboard() {
+        // If there's a result that hasn't been saved, show confirmation
+        if (result && !isSaved) {
+            setShowDiscardModal(true)
+        } else {
+            navigate('/')
+        }
+    }
+
     return (
         <>
             <Header />
@@ -265,15 +274,15 @@ export default function Detect() {
                 <section className="xl:w-6xl lg:w-4xl lg:px-0 md:w-full md:px-16 px-4 mx-auto">
                     {/* Back button */}
                     <button
-                        onClick={() => navigate('/')}
+                        onClick={handleBackToDashboard}
                         className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-4 transition cursor-pointer"
                     >
                         <ArrowLeft size={20} />
                         <span>Back to Dashboard</span>
                     </button>
 
-                    <div className="flex items-center justify-between mb-2">
-                        <h1 className="text-4xl font-medium">Plant Disease Detection</h1>
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-2">
+                        <h1 className="text-2xl sm:text-4xl font-medium">Plant Disease Detection</h1>
 
                         {/* Save and Discard buttons - show only when there's a result */}
                         {result && !isProcessing && (
@@ -281,25 +290,26 @@ export default function Detect() {
                                 <button
                                     onClick={handleSave}
                                     disabled={isSaved || isSaving}
-                                    className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition ${isSaved
+                                    className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-sm sm:text-base font-medium transition ${isSaved
                                         ? 'bg-gray-200 text-gray-500 cursor-not-allowed'
                                         : 'bg-green-600 hover:bg-green-700 text-white cursor-pointer'
                                         }`}
                                 >
                                     <Save size={16} />
-                                    {isSaving ? 'Saving...' : isSaved ? 'Saved' : 'Save'}
+                                    <span className="hidden sm:inline">{isSaving ? 'Saving...' : isSaved ? 'Saved' : 'Save'}</span>
+                                    <span className="sm:hidden">{isSaving ? '...' : isSaved ? '✓' : 'Save'}</span>
                                 </button>
                                 <button
                                     onClick={handleDiscard}
-                                    className="flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition cursor-pointer"
+                                    className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm sm:text-base font-medium transition cursor-pointer"
                                 >
                                     <Trash2 size={16} />
-                                    Discard
+                                    <span className="hidden sm:inline">Discard</span>
                                 </button>
                             </div>
                         )}
                     </div>
-                    <p className="mt-2 text-gray-600">Upload an image to detect plant diseases</p>
+                    <p className="mt-2 text-sm sm:text-base text-gray-600">Upload an image to detect plant diseases</p>
 
                     {/* No image uploaded yet */}
                     {!uploadedImage && !isProcessing && (
@@ -310,13 +320,13 @@ export default function Detect() {
                                 onDragOver={handleDrag}
                                 onDrop={handleDrop}
                                 onClick={openFileDialog}
-                                className={`bg-white rounded-xl p-16 text-center cursor-pointer transition-colors ${dragActive
+                                className={`bg-white rounded-xl p-8 sm:p-16 text-center cursor-pointer transition-colors ${dragActive
                                     ? 'border-2 border-green-500 bg-green-50'
                                     : 'border-2 border-dashed border-gray-300 hover:border-green-400 hover:bg-gray-50'
                                     }`}
                             >
-                                <Upload size={64} className="mx-auto text-gray-400 mb-4" />
-                                <h2 className="text-xl font-medium text-gray-800 mb-2">
+                                <Upload size={48} className="mx-auto text-gray-400 mb-4 sm:w-16 sm:h-16" />
+                                <h2 className="text-lg sm:text-xl font-medium text-gray-800 mb-2">
                                     {dragActive ? 'Drop image here' : 'No Image Selected'}
                                 </h2>
                                 <p className="text-gray-600 mb-6">
@@ -343,7 +353,7 @@ export default function Detect() {
 
                     {/* Processing state */}
                     {uploadedImage && isProcessing && (
-                        <div className="mt-8 grid md:grid-cols-2 gap-8">
+                        <div className="mt-6 sm:mt-8 grid md:grid-cols-2 gap-4 sm:gap-8">
                             {/* Image preview */}
                             <div className="bg-white rounded-xl p-6 border border-gray-200">
                                 <h2 className="text-lg font-medium mb-4">Uploaded Image</h2>
@@ -368,7 +378,7 @@ export default function Detect() {
 
                     {/* Results */}
                     {uploadedImage && !isProcessing && result && (
-                        <div className="mt-8 grid md:grid-cols-2 gap-8">
+                        <div className="mt-6 sm:mt-8 grid md:grid-cols-2 gap-4 sm:gap-8">
                             {/* Image preview */}
                             <div className="bg-white rounded-xl p-6 border border-gray-200">
                                 <h2 className="text-lg font-medium mb-4">Uploaded Image</h2>

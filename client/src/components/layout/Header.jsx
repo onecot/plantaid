@@ -1,5 +1,5 @@
 import { Leaf, Menu, LogOut, User, X } from "lucide-react"
-import { Link, useNavigate } from "react-router-dom"
+import { Link, useNavigate, useLocation } from "react-router-dom"
 import { useState, useEffect, useRef } from "react"
 import { createPortal } from "react-dom"
 import { useAuth } from '../../contexts/AuthContext'
@@ -14,6 +14,8 @@ export default function Header() {
     const { user, session, logout } = useAuth()
 
     const navigate = useNavigate()
+    const location = useLocation()
+    const isOnSignupPage = location.pathname === '/signup'
 
     useEffect(() => {
         if (user && session) {
@@ -122,7 +124,11 @@ export default function Header() {
                                     <Link to="/about" className="sm:block hidden px-4 py-2 hover:bg-gray-100 rounded-lg transition-colors">About</Link>
                                     <Link to="/solution" className="sm:block hidden px-4 py-2 hover:bg-gray-100 rounded-lg transition-colors">Solution</Link>
                                     <Link to="/contact" className="sm:block hidden px-4 py-2 hover:bg-gray-100 rounded-lg transition-colors">Contact</Link>
-                                    <Link to="/signup" className="sm:block hidden ml-2 px-4 py-2.5 bg-green-600 hover:bg-green-700 text-white text-sm font-medium rounded-lg transition-colors">Sign up</Link>
+                                    {isOnSignupPage ? (
+                                        <Link to="/login" className="sm:block hidden ml-2 px-4 py-2.5 bg-green-600 hover:bg-green-700 text-white text-sm font-medium rounded-lg transition-colors">Log in</Link>
+                                    ) : (
+                                        <Link to="/signup" className="sm:block hidden ml-2 px-4 py-2.5 bg-green-600 hover:bg-green-700 text-white text-sm font-medium rounded-lg transition-colors">Sign up</Link>
+                                    )}
                                 </>
                             )}
                             {isLog && (
