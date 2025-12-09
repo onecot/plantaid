@@ -16,6 +16,7 @@ const Diagnosis = {
             diagnosis,
             recommendations,
             metadata,
+            note,
         } = diagnosisData
 
         // Compute type based on hasLeaf and disease
@@ -38,6 +39,7 @@ const Diagnosis = {
             confidence: diagnosis?.confidence || null,
             severity: diagnosis?.severity || null,
             recommendations: recommendations,
+            note: note || null,
             model: metadata?.model || null,
             tokens_used: metadata?.tokensUsed || 0,
             type: type,
@@ -72,6 +74,18 @@ const Diagnosis = {
         return await supabaseAdmin
             .from('diagnoses')
             .delete()
+            .eq('id', diagnosisId)
+            .eq('user_id', userId)
+            .select()
+    },
+
+    /**
+     * Update a diagnosis by ID (only if it belongs to the user)
+     */
+    async updateById(diagnosisId, userId, updates) {
+        return await supabaseAdmin
+            .from('diagnoses')
+            .update(updates)
             .eq('id', diagnosisId)
             .eq('user_id', userId)
             .select()

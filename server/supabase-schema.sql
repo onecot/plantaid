@@ -9,11 +9,15 @@ CREATE TABLE IF NOT EXISTS diagnoses (
     confidence TEXT,
     severity TEXT,
     recommendations JSONB,
+    note TEXT,
     model TEXT,
     tokens_used INTEGER DEFAULT 0,
     type TEXT CHECK (type IN ('diseased', 'healthy', 'no_leaf')),
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+-- Migration: Add note column if it doesn't exist
+ALTER TABLE diagnoses ADD COLUMN IF NOT EXISTS note TEXT;
 
 -- Create index for faster queries by user_id
 CREATE INDEX IF NOT EXISTS idx_diagnoses_user_id ON diagnoses(user_id);

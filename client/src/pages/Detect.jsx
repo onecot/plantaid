@@ -1,9 +1,10 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import Header from '../components/layout/Header'
 import Footer from '../components/layout/Footer'
 import Toast, { useToast } from '../components/common/Toast'
-import { Upload, Loader2, Image as ImageIcon, ArrowLeft, Save, Trash2 } from 'lucide-react'
+import EditableRecommendation from '../components/common/EditableRecommendation'
+import { Upload, Loader2, ArrowLeft, Save, Trash2 } from 'lucide-react'
 import { API_BASE } from '../utils/api'
 
 export default function Detect() {
@@ -18,10 +19,27 @@ export default function Detect() {
     const [showDiscardModal, setShowDiscardModal] = useState(false)
     const [isSaving, setIsSaving] = useState(false)
     const [uploadError, setUploadError] = useState(null)
+    const [editedRecommendations, setEditedRecommendations] = useState([])
+    const [note, setNote] = useState('')
     const { toast, showToast, hideToast } = useToast()
     const fileInputRef = useRef(null)
     const hasProcessedRef = useRef(false) // Track if image has been processed
     const base64ImageRef = useRef(null) // Store base64 image for saving
+
+    // Initialize edited recommendations when result changes
+    useEffect(() => {
+        if (result?.recommendations) {
+            setEditedRecommendations([...result.recommendations])
+        }
+    }, [result])
+
+    const handleRecommendationChange = useCallback((index, newValue) => {
+        setEditedRecommendations(prev => {
+            const updated = [...prev]
+            updated[index] = newValue
+            return updated
+        })
+    }, [])
 
     // Restore state from sessionStorage on mount
     useEffect(() => {
@@ -174,6 +192,8 @@ export default function Detect() {
         setIsProcessing(false)
         setResult(null)
         setIsSaved(false)
+        setEditedRecommendations([])
+        setNote('')
         base64ImageRef.current = null
         // Clear saved state and reset processing flag
         sessionStorage.removeItem('detectState')
@@ -201,10 +221,11 @@ export default function Detect() {
                     userId: user.id,
                     imageUrl: base64ImageRef.current,
                     diagnosis: result.diagnosis,
-                    recommendations: result.recommendations,
+                    recommendations: editedRecommendations,
                     hasLeaf: result.hasLeaf,
                     message: result.message,
                     metadata: result.metadata,
+                    note: note,
                 })
             })
 
@@ -413,17 +434,34 @@ export default function Detect() {
                                 )}
 
                                 {/* Recommendations */}
-                                {result.hasLeaf && result.recommendations && result.recommendations.length > 0 && (
+                                {result.hasLeaf && editedRecommendations.length > 0 && (
                                     <div className="bg-white rounded-xl p-6 border border-gray-200">
                                         <h2 className="text-lg font-medium mb-4">Treatment Recommendations</h2>
-                                        <ul className="space-y-2">
-                                            {result.recommendations.map((rec, index) => (
-                                                <li key={index} className="flex items-start gap-2">
-                                                    <span className="text-green-600 mt-1">•</span>
-                                                    <span className="text-gray-700">{rec}</span>
-                                                </li>
+                                        <p className="text-sm text-gray-500 mb-3">Hover over a recommendation to edit it</p>
+                                        <ul className="space-y-3">
+                                            {editedRecommendations.map((rec, index) => (
+                                                <EditableRecommendation
+                                                    key={index}
+                                                    value={rec}
+                                                    onChange={handleRecommendationChange}
+                                                    index={index}
+                                                />
                                             ))}
                                         </ul>
+                                    </div>
+                                )}
+
+                                {/* Notes */}
+                                {result.hasLeaf && (
+                                    <div className="bg-white rounded-xl p-6 border border-gray-200">
+                                        <h2 className="text-lg font-medium mb-3">Personal Notes</h2>
+                                        <textarea
+                                            value={note}
+                                            onChange={(e) => setNote(e.target.value)}
+                                            placeholder="Add your own notes about this diagnosis..."
+                                            className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent resize-none"
+                                            rows={4}
+                                        />
                                     </div>
                                 )}
 

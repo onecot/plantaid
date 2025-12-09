@@ -3,6 +3,7 @@ import {
     diagnose,
     saveDiagnosis,
     getUserDiagnoses,
+    updateDiagnosis,
     deleteDiagnosis,
 } from '../controllers/diagnosisController.js'
 
@@ -16,6 +17,9 @@ router.post('/save', saveDiagnosis)
 
 // GET /api/diagnoses/:userId - Get user's diagnosis history
 router.get('/:userId', getUserDiagnoses)
+
+// PUT /api/diagnoses/:diagnosisId - Update a diagnosis
+router.put('/:diagnosisId', updateDiagnosis)
 
 // DELETE /api/diagnoses/:diagnosisId - Delete a diagnosis
 router.delete('/:diagnosisId', deleteDiagnosis)
