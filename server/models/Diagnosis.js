@@ -1,0 +1,81 @@
+import { supabaseAdmin } from '../config/supabase.js'
+
+/**
+ * Diagnosis Model - handles all diagnosis-related database operations
+ */
+const Diagnosis = {
+    /**
+     * Create a new diagnosis record
+     */
+    async create(diagnosisData) {
+        const {
+            userId,
+            imageUrl,
+            hasLeaf,
+            message,
+            diagnosis,
+            recommendations,
+            metadata,
+        } = diagnosisData
+
+        // Compute type based on hasLeaf and disease
+        let type = 'no_leaf'
+        if (hasLeaf) {
+            const disease = diagnosis?.disease
+            if (!disease || disease === 'None' || disease === 'Healthy') {
+                type = 'healthy'
+            } else {
+                type = 'diseased'
+            }
+        }
+
+        return await supabaseAdmin.from('diagnoses').insert({
+            user_id: userId,
+            image_url: imageUrl,
+            has_leaf: hasLeaf,
+            message: message,
+            disease: diagnosis?.disease || null,
+            confidence: diagnosis?.confidence || null,
+            severity: diagnosis?.severity || null,
+            recommendations: recommendations,
+            model: metadata?.model || null,
+            tokens_used: metadata?.tokensUsed || 0,
+            type: type,
+            created_at: new Date().toISOString(),
+        }).select()
+    },
+
+    /**
+     * Find all diagnoses for a user with optional filtering
+     */
+    async findByUserId(userId, filter = null) {
+        let query = supabaseAdmin
+            .from('diagnoses')
+            .select('*')
+            .eq('user_id', userId)
+            .order('created_at', { ascending: false })
+
+        // Apply filters
+        if (filter === 'diseased') {
+            query = query.eq('has_leaf', true).neq('disease', 'None')
+        } else if (filter === 'healthy') {
+            query = query.or('has_leaf.eq.false,disease.eq.None')
+        }
+
+        return await query
+    },
+
+    /**
+     * Delete a diagnosis by ID (only if it belongs to the user)
+     */
+    async deleteById(diagnosisId, userId) {
+        return await supabaseAdmin
+            .from('diagnoses')
+            .delete()
+            .eq('id', diagnosisId)
+            .eq('user_id', userId)
+            .select()
+    },
+}
+
+export default Diagnosis
