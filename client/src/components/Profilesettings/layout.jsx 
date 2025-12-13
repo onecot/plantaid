@@ -1,0 +1,243 @@
+import { useState, useEffect } from "react";
+import { ProfilePictureSection } from "./ProfilePictureSection";
+import { ProfileInformationSection } from "./ProfileInformationSection";
+import { PasswordSection } from "./PasswordSection";
+import { DangerZoneSection } from "./DangerZoneSection";
+import { NotificationToast } from "./NotificationToast";
+import { DeleteHistoryModal } from "./DeleteHistoryModal";
+import { DeleteAccountModal } from "./DeleteAccountModal";
+import { useProfileData } from "./useProfileData";
+
+export function ProfileSettings() {
+  // Custom hook for profile data management
+  const {
+    displayName,
+    setDisplayName,
+    email,
+    setEmail,
+    profileImage,
+    setProfileImage,
+    saveProfile,
+    deleteHistory,
+    deleteAccount,
+  } = useProfileData();
+
+  // Password state
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+
+  // Modal states
+  const [showDeleteHistoryModal, setShowDeleteHistoryModal] = useState(false);
+  const [showDeleteAccountModal, setShowDeleteAccountModal] = useState(false);
+
+  // UI states
+  const [notification, setNotification] = useState({ 
+    show: false, 
+    message: "", 
+    type: "success" 
+  });
+  const [errors, setErrors] = useState({});
+  const [isSaving, setIsSaving] = useState(false);
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
+
+  // Notification helper
+  const showNotification = (message, type = "success") => {
+    setNotification({ show: true, message, type });
+    setTimeout(() => {
+      setNotification({ show: false, message: "", type: "success" });
+    }, 3000);
+  };
+
+  // Email validation
+  const validateEmail = (email) => {
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return re.test(email);
+  };
+
+  // Handle profile image upload
+  const handleImageUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        showNotification("Image size should be less than 5MB", "error");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setProfileImage(reader.result);
+        showNotification("Profile image updated! Don't forget to save changes.", "success");
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  // Handle save profile
+  const handleSaveProfile = async () => {
+    const newErrors = {};
+
+    // Validation
+    if (!displayName.trim()) {
+      newErrors.displayName = "Display name is required";
+    }
+
+    if (!email.trim()) {
+      newErrors.email = "Email is required";
+    } else if (!validateEmail(email)) {
+      newErrors.email = "Please enter a valid email address";
+    }
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      showNotification("Please fix the errors before saving", "error");
+      return;
+    }
+
+    setIsSaving(true);
+    setErrors({});
+
+    // Save profile
+    const success = await saveProfile(displayName, email, profileImage);
+    
+    setIsSaving(false);
+    if (success) {
+      showNotification("Profile updated successfully!", "success");
+    } else {
+      showNotification("Failed to save profile", "error");
+    }
+  };
+
+  // Handle password change
+  const handleChangePassword = () => {
+    const newErrors = {};
+
+    if (!currentPassword) {
+      newErrors.currentPassword = "Current password is required";
+    }
+
+    if (!newPassword) {
+      newErrors.newPassword = "New password is required";
+    } else if (newPassword.length < 6) {
+      newErrors.newPassword = "Password must be at least 6 characters";
+    }
+
+    if (newPassword !== confirmPassword) {
+      newErrors.confirmPassword = "Passwords do not match";
+    }
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      showNotification("Please fix the errors before saving", "error");
+      return;
+    }
+
+    setIsChangingPassword(true);
+    setErrors({});
+
+    // Simulate API call for password change
+    setTimeout(() => {
+      // Store password hash or send to backend
+      localStorage.setItem("userPasswordHash", btoa(newPassword));
+      
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      setIsChangingPassword(false);
+      showNotification("Password changed successfully!", "success");
+    }, 1000);
+  };
+
+  // Handle delete history
+  const handleDeleteHistory = () => {
+    deleteHistory();
+    setShowDeleteHistoryModal(false);
+    showNotification("All scan history has been deleted", "success");
+  };
+
+  // Handle delete account
+  const handleDeleteAccount = (confirmText) => {
+    if (confirmText !== "DELETE") {
+      showNotification("Please type DELETE to confirm", "error");
+      return false;
+    }
+
+    deleteAccount();
+    setShowDeleteAccountModal(false);
+    showNotification("Account deleted successfully. Redirecting...", "success");
+
+    // Redirect to home/login page
+    setTimeout(() => {
+      window.location.href = "/";
+    }, 2000);
+
+    return true;
+  };
+
+  return (
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      {/* Notification Toast */}
+      <NotificationToast 
+        show={notification.show}
+        message={notification.message}
+        type={notification.type}
+      />
+
+      {/* Header */}
+      <div className="mb-8">
+        <h1 className="text-3xl text-gray-900 mb-2">Profile Settings</h1>
+        <p className="text-gray-600">Manage your account settings and preferences</p>
+      </div>
+
+      {/* Profile Picture Section */}
+      <ProfilePictureSection
+        profileImage={profileImage}
+        onImageUpload={handleImageUpload}
+      />
+
+      {/* Profile Information Section */}
+      <ProfileInformationSection
+        displayName={displayName}
+        setDisplayName={setDisplayName}
+        email={email}
+        setEmail={setEmail}
+        errors={errors}
+        isSaving={isSaving}
+        onSave={handleSaveProfile}
+      />
+
+      {/* Password Section */}
+      <PasswordSection
+        currentPassword={currentPassword}
+        setCurrentPassword={setCurrentPassword}
+        newPassword={newPassword}
+        setNewPassword={setNewPassword}
+        confirmPassword={confirmPassword}
+        setConfirmPassword={setConfirmPassword}
+        errors={errors}
+        isChangingPassword={isChangingPassword}
+        onChangePassword={handleChangePassword}
+      />
+
+      {/* Danger Zone Section */}
+      <DangerZoneSection
+        onDeleteHistory={() => setShowDeleteHistoryModal(true)}
+        onDeleteAccount={() => setShowDeleteAccountModal(true)}
+      />
+
+      {/* Delete History Modal */}
+      <DeleteHistoryModal
+        show={showDeleteHistoryModal}
+        onClose={() => setShowDeleteHistoryModal(false)}
+        onConfirm={handleDeleteHistory}
+      />
+
+      {/* Delete Account Modal */}
+      <DeleteAccountModal
+        show={showDeleteAccountModal}
+        onClose={() => setShowDeleteAccountModal(false)}
+        onConfirm={handleDeleteAccount}
+      />
+    </div>
+  );
+}
