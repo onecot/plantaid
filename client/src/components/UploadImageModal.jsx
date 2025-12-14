@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { X, Upload, Image as ImageIcon } from 'lucide-react'
+import Button from './common/Button'
 
 export default function UploadImageModal({ isOpen, onClose, onUpload }) {
     const [dragActive, setDragActive] = useState(false)
@@ -170,22 +171,16 @@ export default function UploadImageModal({ isOpen, onClose, onUpload }) {
                 </div>
                 {/* Footer */}
                 <div className="flex justify-end gap-3 p-6 border-t border-gray-200">
-                    <button
-                        onClick={handleClose}
-                        className="px-4 py-2.5 bg-gray-200 hover:bg-gray-300 text-gray-700 text-sm font-medium rounded-lg transition cursor-pointer"
-                    >
+                    <Button variant="secondary" onClick={handleClose}>
                         Cancel
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                        variant="primary"
                         onClick={handleUploadClick}
                         disabled={!selectedImage}
-                        className={`px-4 py-2.5 text-sm font-medium rounded-lg transition ${selectedImage
-                            ? 'bg-green-600 hover:bg-green-700 text-white cursor-pointer'
-                            : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                            }`}
                     >
                         Upload & Detect
-                    </button>
+                    </Button>
                 </div>
             </div>
         </div>

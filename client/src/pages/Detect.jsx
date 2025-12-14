@@ -3,8 +3,8 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import Header from '../components/layout/Header'
 import Footer from '../components/layout/Footer'
 import Toast, { useToast } from '../components/common/Toast'
-import EditableRecommendation from '../components/common/EditableRecommendation'
-import { Upload, Loader2, ArrowLeft, Save, Trash2, X, AlertTriangle } from 'lucide-react'
+import Button from '../components/common/Button'
+import { Upload, Loader2, ArrowLeft, Save, Trash2, X, AlertTriangle, CheckCircle, AlertCircle, Eye, Stethoscope, ShieldCheck } from 'lucide-react'
 import { API_BASE } from '../utils/api'
 
 export default function Detect() {
@@ -19,27 +19,14 @@ export default function Detect() {
     const [showDiscardModal, setShowDiscardModal] = useState(false)
     const [isSaving, setIsSaving] = useState(false)
     const [uploadError, setUploadError] = useState(null)
-    const [editedRecommendations, setEditedRecommendations] = useState([])
+    const [activeInfoTab, setActiveInfoTab] = useState('symptoms')
     const [note, setNote] = useState('')
     const { toast, showToast, hideToast } = useToast()
     const fileInputRef = useRef(null)
     const hasProcessedRef = useRef(false) // Track if image has been processed
     const base64ImageRef = useRef(null) // Store base64 image for saving
 
-    // Initialize edited recommendations when result changes
-    useEffect(() => {
-        if (result?.recommendations) {
-            setEditedRecommendations([...result.recommendations])
-        }
-    }, [result])
 
-    const handleRecommendationChange = useCallback((index, newValue) => {
-        setEditedRecommendations(prev => {
-            const updated = [...prev]
-            updated[index] = newValue
-            return updated
-        })
-    }, [])
 
     // Restore state from sessionStorage on mount
     useEffect(() => {
@@ -192,7 +179,7 @@ export default function Detect() {
         setIsProcessing(false)
         setResult(null)
         setIsSaved(false)
-        setEditedRecommendations([])
+        setActiveInfoTab('symptoms')
         setNote('')
         base64ImageRef.current = null
         // Clear saved state and reset processing flag
@@ -221,7 +208,9 @@ export default function Detect() {
                     userId: user.id,
                     imageUrl: base64ImageRef.current,
                     diagnosis: result.diagnosis,
-                    recommendations: editedRecommendations,
+                    symptoms: result.symptoms,
+                    treatment: result.treatment,
+                    prevention: result.prevention,
                     hasLeaf: result.hasLeaf,
                     message: result.message,
                     metadata: result.metadata,
@@ -422,60 +411,151 @@ export default function Detect() {
                                     </div>
                                 )}
 
-                                {/* Detection result */}
+                                {/* Detection Results Card - Enhanced UI */}
                                 {result.hasLeaf && result.diagnosis && (
                                     <div className="bg-white rounded-xl p-6 border border-gray-200">
-                                        <h2 className="text-lg font-medium mb-4">Detection Result</h2>
-                                        <div className="space-y-4">
+                                        {/* Header with status icon */}
+                                        <div className="flex justify-between items-start mb-4">
                                             <div>
-                                                <p className="text-sm text-gray-600">Disease Detected</p>
-                                                <p className={`text-2xl font-semibold ${result.diagnosis.disease === 'Healthy' ? 'text-green-600' :
-                                                    result.diagnosis.disease === 'Undefined' ? 'text-gray-600' :
-                                                        'text-red-600'
-                                                    }`}>{result.diagnosis.disease}</p>
+                                                <h2 className="text-xl font-semibold text-gray-900">Detection Results</h2>
+                                                <p className="text-sm text-gray-500 mt-1">Analysis completed successfully</p>
                                             </div>
-                                            <div>
-                                                <p className="text-sm text-gray-600">Confidence</p>
-                                                <div className="flex items-center gap-2 mt-1">
+                                            {/* Status Icon - Color-coded */}
+                                            {result.diagnosis.disease === 'Healthy' ? (
+                                                <div className="p-2 bg-emerald-50 rounded-full">
+                                                    <CheckCircle size={24} className="text-emerald-600" />
+                                                </div>
+                                            ) : (
+                                                <div className="p-2 bg-amber-50 rounded-full">
+                                                    <AlertCircle size={24} className="text-amber-600" />
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        {/* Disease Name Card - Accent Background */}
+                                        <div className={`rounded-lg p-4 mb-6 ${result.diagnosis.disease === 'Healthy'
+                                            ? 'bg-emerald-50 border-l-4 border-emerald-500'
+                                            : 'bg-amber-50 border-l-4 border-amber-500'
+                                            }`}>
+                                            <h3 className={`text-xl font-bold ${result.diagnosis.disease === 'Healthy' ? 'text-emerald-800' : 'text-gray-900'
+                                                }`}>
+                                                {result.diagnosis.disease}
+                                            </h3>
+                                            {result.diagnosis.disease !== 'Healthy' && result.diagnosis.disease !== 'Undefined' && (
+                                                <p className="text-gray-600 text-sm mt-1">
+                                                    {result.symptoms?.[0] || 'Disease detected in plant leaf'}
+                                                </p>
+                                            )}
+                                            {result.diagnosis.disease === 'Healthy' && (
+                                                <p className="text-emerald-700 text-sm mt-1">No disease symptoms detected</p>
+                                            )}
+                                        </div>
+
+                                        {/* Confidence + Severity Row */}
+                                        <div className="flex items-center gap-6 mb-2">
+                                            <div className="flex-1">
+                                                <p className="text-sm text-gray-600 mb-2">Confidence Level</p>
+                                                <div className="flex items-center gap-3">
                                                     <div className="flex-1 bg-gray-200 rounded-full h-2">
                                                         <div
-                                                            className="bg-green-600 h-2 rounded-full transition-all"
+                                                            className={`h-2 rounded-full transition-all ${result.diagnosis.disease === 'Healthy' ? 'bg-emerald-500' : 'bg-amber-500'
+                                                                }`}
                                                             style={{ width: result.diagnosis.confidence }}
                                                         />
                                                     </div>
-                                                    <span className="text-lg font-semibold">{result.diagnosis.confidence}</span>
+                                                    <span className="text-lg font-semibold text-gray-800 min-w-[50px]">
+                                                        {result.diagnosis.confidence}
+                                                    </span>
                                                 </div>
                                             </div>
-                                            <div>
-                                                <p className="text-sm text-gray-600">Severity</p>
-                                                <span className={`inline-block mt-1 px-3 py-1 rounded-full text-sm font-medium ${result.diagnosis.disease === 'Healthy' || result.diagnosis.severity === 'No severity' ? 'bg-gray-100 text-gray-600' :
-                                                    result.diagnosis.severity === 'High' ? 'bg-red-100 text-red-800' :
-                                                        result.diagnosis.severity === 'Medium' ? 'bg-yellow-100 text-yellow-800' :
-                                                            'bg-green-100 text-green-800'
+                                            <div className="flex items-center gap-2">
+                                                <span className="text-sm text-gray-600">Severity:</span>
+                                                <span className={`px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wide ${result.diagnosis.disease === 'Healthy' || result.diagnosis.severity === 'No severity'
+                                                    ? 'bg-gray-100 text-gray-500'
+                                                    : result.diagnosis.severity === 'High'
+                                                        ? 'bg-red-100 text-red-700'
+                                                        : result.diagnosis.severity === 'Medium'
+                                                            ? 'bg-amber-100 text-amber-700'
+                                                            : 'bg-emerald-100 text-emerald-700'
                                                     }`}>
-                                                    {result.diagnosis.disease === 'Healthy' ? 'No severity' : result.diagnosis.severity}
+                                                    {result.diagnosis.disease === 'Healthy' ? 'N/A' : result.diagnosis.severity}
                                                 </span>
                                             </div>
                                         </div>
                                     </div>
                                 )}
 
-                                {/* Recommendations */}
-                                {result.hasLeaf && editedRecommendations.length > 0 && (
-                                    <div className="bg-white rounded-xl p-6 border border-gray-200">
-                                        <h2 className="text-lg font-medium mb-4">Treatment Recommendations</h2>
-                                        <p className="text-sm text-gray-500 mb-3">Hover over a recommendation to edit it</p>
-                                        <ul className="space-y-3">
-                                            {editedRecommendations.map((rec, index) => (
-                                                <EditableRecommendation
-                                                    key={index}
-                                                    value={rec}
-                                                    onChange={handleRecommendationChange}
-                                                    index={index}
-                                                />
-                                            ))}
-                                        </ul>
-                                    </div>
+                                {/* Symptoms / Treatment / Prevention Tabs */}
+                                {result.hasLeaf && (result.symptoms?.length > 0 || result.treatment?.length > 0 || result.prevention?.length > 0) && (
+                                    <>
+                                        {/* Tab Bar - Clean segmented style */}
+                                        <div className="flex border-b border-gray-200 mb-0">
+                                            <button
+                                                className={`flex-1 py-3 text-sm font-medium transition border-b-2 -mb-px cursor-pointer ${activeInfoTab === 'symptoms'
+                                                    ? 'border-green-600 text-green-600'
+                                                    : 'border-transparent text-gray-500 hover:text-gray-700'
+                                                    }`}
+                                                onClick={() => setActiveInfoTab('symptoms')}
+                                            >
+                                                Symptoms
+                                            </button>
+                                            <button
+                                                className={`flex-1 py-3 text-sm font-medium transition border-b-2 -mb-px cursor-pointer ${activeInfoTab === 'treatment'
+                                                    ? 'border-green-600 text-green-600'
+                                                    : 'border-transparent text-gray-500 hover:text-gray-700'
+                                                    }`}
+                                                onClick={() => setActiveInfoTab('treatment')}
+                                            >
+                                                Treatment
+                                            </button>
+                                            <button
+                                                className={`flex-1 py-3 text-sm font-medium transition border-b-2 -mb-px cursor-pointer ${activeInfoTab === 'prevention'
+                                                    ? 'border-green-600 text-green-600'
+                                                    : 'border-transparent text-gray-500 hover:text-gray-700'
+                                                    }`}
+                                                onClick={() => setActiveInfoTab('prevention')}
+                                            >
+                                                Prevention
+                                            </button>
+                                        </div>
+
+                                        {/* Tab Content Box */}
+                                        <div className="bg-white rounded-b-xl rounded-t-none p-6 border border-t-0 border-gray-200">
+                                            {/* Section Header with Icon */}
+                                            <div className="flex items-center gap-2 mb-4">
+                                                {activeInfoTab === 'symptoms' && <Eye size={20} className="text-amber-600" />}
+                                                {activeInfoTab === 'treatment' && <Stethoscope size={20} className="text-sky-600" />}
+                                                {activeInfoTab === 'prevention' && <ShieldCheck size={20} className="text-emerald-600" />}
+                                                <h3 className="text-lg font-semibold text-gray-900">
+                                                    {activeInfoTab === 'symptoms' && 'Identified Symptoms'}
+                                                    {activeInfoTab === 'treatment' && 'Recommended Treatment'}
+                                                    {activeInfoTab === 'prevention' && 'Prevention Tips'}
+                                                </h3>
+                                            </div>
+
+                                            {/* Content List - Numbered circles */}
+                                            <ul className="space-y-3">
+                                                {activeInfoTab === 'symptoms' && result.symptoms?.map((item, index) => (
+                                                    <li key={index} className="flex items-start gap-3">
+                                                        <span className="flex-shrink-0 w-6 h-6 bg-green-600 text-white text-sm font-medium rounded-full flex items-center justify-center">{index + 1}</span>
+                                                        <span className="text-gray-700">{item}</span>
+                                                    </li>
+                                                ))}
+                                                {activeInfoTab === 'treatment' && result.treatment?.map((item, index) => (
+                                                    <li key={index} className="flex items-start gap-3">
+                                                        <span className="flex-shrink-0 w-6 h-6 bg-green-600 text-white text-sm font-medium rounded-full flex items-center justify-center">{index + 1}</span>
+                                                        <span className="text-gray-700">{item}</span>
+                                                    </li>
+                                                ))}
+                                                {activeInfoTab === 'prevention' && result.prevention?.map((item, index) => (
+                                                    <li key={index} className="flex items-start gap-3">
+                                                        <span className="flex-shrink-0 w-6 h-6 bg-green-600 text-white text-sm font-medium rounded-full flex items-center justify-center">{index + 1}</span>
+                                                        <span className="text-gray-700">{item}</span>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    </>
                                 )}
 
                                 {/* Notes */}
@@ -537,18 +617,12 @@ export default function Detect() {
                             Are you sure you want to discard this diagnosis? This action cannot be undone and the results will be lost.
                         </p>
                         <div className="flex gap-3 justify-end">
-                            <button
-                                onClick={cancelDiscard}
-                                className="px-4 py-2.5 border border-gray-300 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-50 transition cursor-pointer"
-                            >
+                            <Button variant="outline" onClick={cancelDiscard}>
                                 Cancel
-                            </button>
-                            <button
-                                onClick={confirmDiscard}
-                                className="px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg transition cursor-pointer"
-                            >
+                            </Button>
+                            <Button variant="danger" onClick={confirmDiscard}>
                                 Discard
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 </div>

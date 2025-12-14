@@ -1,4 +1,5 @@
-import { Lock, Loader2 } from "lucide-react";
+import { Lock } from "lucide-react";
+import Button from "../common/Button";
 
 export function PasswordSection({
   currentPassword,
@@ -13,12 +14,12 @@ export function PasswordSection({
 }) {
   return (
     <div className="bg-white rounded-lg border border-gray-200 p-6 mb-6">
-      <h2 className="text-xl text-gray-900 mb-6">Change Password</h2>
+      <h2 className="text-xl font-bold text-gray-900 mb-6">Change Password</h2>
 
       <div className="space-y-6">
         {/* Current Password */}
         <div>
-          <label className="block text-sm text-gray-700 mb-2">
+          <label className="block text-sm font-medium text-gray-700 mb-2">
             <div className="flex items-center gap-2">
               <Lock className="w-4 h-4" />
               Current Password
@@ -39,7 +40,7 @@ export function PasswordSection({
 
         {/* New Password */}
         <div>
-          <label className="block text-sm text-gray-700 mb-2">
+          <label className="block text-sm font-medium text-gray-700 mb-2">
             <div className="flex items-center gap-2">
               <Lock className="w-4 h-4" />
               New Password
@@ -60,7 +61,7 @@ export function PasswordSection({
 
         {/* Confirm Password */}
         <div>
-          <label className="block text-sm text-gray-700 mb-2">
+          <label className="block text-sm font-medium text-gray-700 mb-2">
             <div className="flex items-center gap-2">
               <Lock className="w-4 h-4" />
               Confirm New Password
@@ -81,23 +82,14 @@ export function PasswordSection({
 
         {/* Change Password Button */}
         <div className="flex justify-end">
-          <button
+          <Button
+            variant="primary"
+            icon={Lock}
+            loading={isChangingPassword}
             onClick={onChangePassword}
-            disabled={isChangingPassword}
-            className="flex items-center gap-2 px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
-            {isChangingPassword ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                Changing...
-              </>
-            ) : (
-              <>
-                <Lock className="w-4 h-4" />
-                Change Password
-              </>
-            )}
-          </button>
+            {isChangingPassword ? 'Changing...' : 'Change Password'}
+          </Button>
         </div>
       </div>
     </div>

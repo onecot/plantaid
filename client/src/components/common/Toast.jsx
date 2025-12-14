@@ -4,31 +4,31 @@ import { X, CheckCircle, AlertCircle, AlertTriangle, Info } from 'lucide-react'
 const TOAST_TYPES = {
     success: {
         icon: CheckCircle,
-        bgColor: 'bg-green-50',
-        borderColor: 'border-green-200',
-        iconColor: 'text-green-600',
-        textColor: 'text-green-800'
+        bgColor: 'bg-emerald-50',
+        borderColor: 'border-emerald-300',
+        iconColor: 'text-emerald-600',
+        textColor: 'text-emerald-900'
     },
     error: {
         icon: AlertCircle,
         bgColor: 'bg-red-50',
-        borderColor: 'border-red-200',
+        borderColor: 'border-red-300',
         iconColor: 'text-red-600',
-        textColor: 'text-red-800'
+        textColor: 'text-red-900'
     },
     warning: {
         icon: AlertTriangle,
-        bgColor: 'bg-yellow-50',
-        borderColor: 'border-yellow-200',
-        iconColor: 'text-yellow-600',
-        textColor: 'text-yellow-800'
+        bgColor: 'bg-amber-50',
+        borderColor: 'border-amber-300',
+        iconColor: 'text-amber-600',
+        textColor: 'text-amber-900'
     },
     info: {
         icon: Info,
-        bgColor: 'bg-blue-50',
-        borderColor: 'border-blue-200',
-        iconColor: 'text-blue-600',
-        textColor: 'text-blue-800'
+        bgColor: 'bg-sky-50',
+        borderColor: 'border-sky-300',
+        iconColor: 'text-sky-600',
+        textColor: 'text-sky-900'
     }
 }
 

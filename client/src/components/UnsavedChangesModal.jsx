@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { X } from 'lucide-react'
+import Button from './common/Button'
 
 /**
  * UnsavedChangesModal - Warning modal when user tries to close with unsaved changes
@@ -46,25 +47,15 @@ export default function UnsavedChangesModal({ isOpen, onDiscard, onCancel, onSav
                     You have unsaved changes. Do you want to save them before closing?
                 </p>
                 <div className="flex gap-3 justify-end">
-                    <button
-                        onClick={onDiscard}
-                        className="px-4 py-2.5 bg-gray-200 hover:bg-gray-300 text-gray-800 text-sm font-medium rounded-lg transition cursor-pointer"
-                    >
+                    <Button variant="secondary" onClick={onDiscard}>
                         Discard
-                    </button>
-                    <button
-                        onClick={onCancel}
-                        className="px-4 py-2.5 border border-gray-300 hover:bg-gray-50 text-gray-700 text-sm font-medium rounded-lg transition cursor-pointer"
-                    >
+                    </Button>
+                    <Button variant="outline" onClick={onCancel}>
                         Cancel
-                    </button>
-                    <button
-                        onClick={onSave}
-                        disabled={isSaving}
-                        className="px-4 py-2.5 bg-green-600 hover:bg-green-700 text-white text-sm font-medium rounded-lg transition cursor-pointer disabled:opacity-50"
-                    >
+                    </Button>
+                    <Button variant="primary" loading={isSaving} onClick={onSave}>
                         {isSaving ? 'Saving...' : 'Save'}
-                    </button>
+                    </Button>
                 </div>
             </div>
         </div>

@@ -54,7 +54,7 @@ export default function SignUp() {
     return (
         <>
             <div className="flex flex-row items-center justify-center">
-                <Leaf className="text-green-600" /><span className="ml-2 text-xl">PlantAid</span>
+                <Leaf className="text-green-600" /><span className="ml-2 text-xl font-bold">PlantAid</span>
             </div>
             <p className="mt-2 text-gray-600">Create your account</p>
 

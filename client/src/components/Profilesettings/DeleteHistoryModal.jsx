@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Trash2, X } from "lucide-react";
+import Button from "../common/Button";
 
 export function DeleteHistoryModal({ show, onClose, onConfirm }) {
   // Handle Escape key to close
@@ -49,18 +50,12 @@ export function DeleteHistoryModal({ show, onClose, onConfirm }) {
           undone and all your plant detection records will be permanently removed.
         </p>
         <div className="flex gap-3 justify-end">
-          <button
-            onClick={onClose}
-            className="px-4 py-2.5 border border-gray-300 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-50 transition cursor-pointer"
-          >
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
-            onClick={onConfirm}
-            className="px-4 py-2.5 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 transition cursor-pointer"
-          >
+          </Button>
+          <Button variant="danger" onClick={onConfirm}>
             Delete History
-          </button>
+          </Button>
         </div>
       </div>
     </div>
