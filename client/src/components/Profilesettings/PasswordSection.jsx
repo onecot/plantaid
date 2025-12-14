@@ -1,4 +1,4 @@
-import { Lock } from "lucide-react";
+import { Lock, Loader2 } from "lucide-react";
 
 export function PasswordSection({
   currentPassword,
@@ -28,9 +28,8 @@ export function PasswordSection({
             type="password"
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
-            className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none ${
-              errors.currentPassword ? "border-red-500" : "border-gray-300"
-            }`}
+            className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none ${errors.currentPassword ? "border-red-500" : "border-gray-300"
+              }`}
             placeholder="Enter current password"
           />
           {errors.currentPassword && (
@@ -50,9 +49,8 @@ export function PasswordSection({
             type="password"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
-            className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none ${
-              errors.newPassword ? "border-red-500" : "border-gray-300"
-            }`}
+            className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none ${errors.newPassword ? "border-red-500" : "border-gray-300"
+              }`}
             placeholder="Enter new password (min. 6 characters)"
           />
           {errors.newPassword && (
@@ -72,9 +70,8 @@ export function PasswordSection({
             type="password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
-            className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none ${
-              errors.confirmPassword ? "border-red-500" : "border-gray-300"
-            }`}
+            className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none ${errors.confirmPassword ? "border-red-500" : "border-gray-300"
+              }`}
             placeholder="Confirm new password"
           />
           {errors.confirmPassword && (
@@ -87,10 +84,19 @@ export function PasswordSection({
           <button
             onClick={onChangePassword}
             disabled={isChangingPassword}
-            className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
-            <Lock className="w-4 h-4" />
-            {isChangingPassword ? "Changing..." : "Change Password"}
+            {isChangingPassword ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                Changing...
+              </>
+            ) : (
+              <>
+                <Lock className="w-4 h-4" />
+                Change Password
+              </>
+            )}
           </button>
         </div>
       </div>

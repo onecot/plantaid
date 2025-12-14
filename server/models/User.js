@@ -61,6 +61,41 @@ const User = {
     },
 
     /**
+     * Update user profile (display name)
+     */
+    async updateProfile(userId, updates) {
+        return await supabaseAdmin.auth.admin.updateUserById(userId, {
+            user_metadata: updates,
+        })
+    },
+
+    /**
+     * Change password with verification (requires current password)
+     */
+    async changePassword(email, currentPassword, newPassword) {
+        // First verify the current password by attempting to sign in
+        const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
+            email,
+            password: currentPassword,
+        })
+
+        if (signInError || !signInData.session) {
+            return { data: null, error: { message: 'Current password is incorrect' } }
+        }
+
+        // Set the session from the sign-in
+        await supabase.auth.setSession({
+            access_token: signInData.session.access_token,
+            refresh_token: signInData.session.refresh_token,
+        })
+
+        // Now update the password
+        const { data, error } = await supabase.auth.updateUser({ password: newPassword })
+
+        return { data, error }
+    },
+
+    /**
      * Find user by email (admin operation)
      */
     async findByEmail(email) {
@@ -73,6 +108,14 @@ const User = {
         const userExists = users.users.some(user => user.email?.toLowerCase() === email)
         return { exists: userExists, error: null }
     },
+
+    /**
+     * Delete user account (admin operation)
+     */
+    async deleteAccount(userId) {
+        return await supabaseAdmin.auth.admin.deleteUser(userId)
+    },
 }
 
 export default User
+

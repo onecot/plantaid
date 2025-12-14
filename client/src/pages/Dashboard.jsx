@@ -7,7 +7,7 @@ import UploadImageModal from "../components/UploadImageModal"
 import ViewDiagnosisModal from "../components/ViewDiagnosisModal"
 import Toast, { useToast } from "../components/common/Toast"
 import LoadingSpinner from "../components/common/LoadingSpinner"
-import { Leaf, Worm, BadgePercent, History, Camera } from "lucide-react"
+import { Leaf, Worm, BadgePercent, History, Camera, Trash2, X } from "lucide-react"
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import { API_BASE } from "../utils/api"
@@ -354,14 +354,27 @@ export default function Dashboard() {
                         className="bg-white rounded-xl p-6 max-w-md w-full shadow-xl"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <h2 className="text-lg font-semibold mb-2">Delete Diagnosis?</h2>
+                        <div className="flex items-center justify-between mb-4">
+                            <div className="flex items-center gap-3">
+                                <div className="p-2 bg-red-100 rounded-lg">
+                                    <Trash2 className="w-5 h-5 text-red-600" />
+                                </div>
+                                <h2 className="text-lg font-semibold text-gray-800">Delete Diagnosis?</h2>
+                            </div>
+                            <button
+                                onClick={cancelDelete}
+                                className="p-1 text-gray-400 hover:text-gray-600 transition cursor-pointer"
+                            >
+                                <X size={20} />
+                            </button>
+                        </div>
                         <p className="text-sm text-gray-600 mb-6">
                             Are you sure you want to delete this diagnosis? This action cannot be undone.
                         </p>
                         <div className="flex gap-3 justify-end">
                             <button
                                 onClick={cancelDelete}
-                                className="px-4 py-2.5 bg-gray-200 hover:bg-gray-300 text-gray-800 text-sm font-medium rounded-lg transition cursor-pointer"
+                                className="px-4 py-2.5 border border-gray-300 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-50 transition cursor-pointer"
                             >
                                 Cancel
                             </button>

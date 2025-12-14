@@ -1,4 +1,5 @@
 import User from '../models/User.js'
+import Diagnosis from '../models/Diagnosis.js'
 
 /**
  * Auth Controller - handles authentication-related HTTP requests
@@ -164,3 +165,130 @@ export const resetPassword = async (req, res) => {
         res.status(500).json({ error: 'Failed to reset password. Please try again.' })
     }
 }
+
+/**
+ * Update user profile (display name)
+ * PUT /api/auth/profile
+ */
+export const updateProfile = async (req, res) => {
+    const { userId, displayName } = req.body
+
+    if (!userId) {
+        return res.status(400).json({ error: 'User ID is required' })
+    }
+
+    if (!displayName || !displayName.trim()) {
+        return res.status(400).json({ error: 'Display name is required' })
+    }
+
+    try {
+        const { data, error } = await User.updateProfile(userId, {
+            display_name: displayName.trim(),
+            full_name: displayName.trim(),
+        })
+
+        if (error) {
+            console.error('Update profile error:', error)
+            return res.status(400).json({ error: error.message || 'Failed to update profile' })
+        }
+
+        res.json({
+            success: true,
+            message: 'Profile updated successfully',
+            user: data.user
+        })
+    } catch (err) {
+        console.error('Update profile error:', err)
+        res.status(500).json({ error: 'Failed to update profile. Please try again.' })
+    }
+}
+
+/**
+ * Change password with current password verification
+ * POST /api/auth/change-password
+ */
+export const changePassword = async (req, res) => {
+    const { email, currentPassword, newPassword } = req.body
+
+    if (!email) {
+        return res.status(400).json({ error: 'Email is required' })
+    }
+
+    if (!currentPassword) {
+        return res.status(400).json({ error: 'Current password is required' })
+    }
+
+    if (!newPassword || newPassword.length < 6) {
+        return res.status(400).json({ error: 'New password must be at least 6 characters long' })
+    }
+
+    try {
+        const { data, error } = await User.changePassword(email, currentPassword, newPassword)
+
+        if (error) {
+            return res.status(400).json({ error: error.message || 'Failed to change password' })
+        }
+
+        res.json({ success: true, message: 'Password changed successfully' })
+    } catch (err) {
+        console.error('Change password error:', err)
+        res.status(500).json({ error: 'Failed to change password. Please try again.' })
+    }
+}
+
+/**
+ * Delete user account and all associated data
+ * DELETE /api/auth/account
+ */
+export const deleteAccount = async (req, res) => {
+    const { userId } = req.body
+
+    if (!userId) {
+        return res.status(400).json({ error: 'User ID is required' })
+    }
+
+    try {
+        // First delete all user's diagnoses
+        await Diagnosis.deleteAllByUserId(userId)
+
+        // Then delete the user account
+        const { error } = await User.deleteAccount(userId)
+
+        if (error) {
+            console.error('Delete account error:', error)
+            return res.status(400).json({ error: error.message || 'Failed to delete account' })
+        }
+
+        res.json({ success: true, message: 'Account deleted successfully' })
+    } catch (err) {
+        console.error('Delete account error:', err)
+        res.status(500).json({ error: 'Failed to delete account. Please try again.' })
+    }
+}
+
+/**
+ * Delete all diagnosis history for a user
+ * DELETE /api/auth/history
+ */
+export const deleteHistory = async (req, res) => {
+    const { userId } = req.body
+
+    if (!userId) {
+        return res.status(400).json({ error: 'User ID is required' })
+    }
+
+    try {
+        const { error } = await Diagnosis.deleteAllByUserId(userId)
+
+        if (error) {
+            console.error('Delete history error:', error)
+            return res.status(400).json({ error: error.message || 'Failed to delete history' })
+        }
+
+        res.json({ success: true, message: 'History deleted successfully' })
+    } catch (err) {
+        console.error('Delete history error:', err)
+        res.status(500).json({ error: 'Failed to delete history. Please try again.' })
+    }
+}
+

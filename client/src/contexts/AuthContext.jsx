@@ -22,7 +22,7 @@ export function AuthProvider({ children }) {
 			if (storedUser && storedSession) {
 				try {
 					const parsedSession = JSON.parse(storedSession)
-					
+
 					// Check if session has expired
 					const expiresAt = parsedSession?.expires_at
 					if (expiresAt && new Date(expiresAt * 1000) < new Date()) {
@@ -32,10 +32,10 @@ export function AuthProvider({ children }) {
 						if (!cancelled) setLoading(false)
 						return
 					}
-					
+
 					setSession(parsedSession)
 					setUser(JSON.parse(storedUser))
-					
+
 					// Fetch fresh user profile from Supabase using access token
 					if (parsedSession?.access_token) {
 						try {
@@ -84,8 +84,21 @@ export function AuthProvider({ children }) {
 		setSessionExpired(false)
 	}
 
+	// Update user data (for profile changes)
+	const updateUser = (updates) => {
+		const updatedUser = {
+			...user,
+			user_metadata: {
+				...user?.user_metadata,
+				...updates,
+			},
+		}
+		setUser(updatedUser)
+		localStorage.setItem('user', JSON.stringify(updatedUser))
+	}
+
 	return (
-		<AuthContext.Provider value={{ user, session, loading, sessionExpired, login, logout, clearExpiredNotification }}>
+		<AuthContext.Provider value={{ user, session, loading, sessionExpired, login, logout, clearExpiredNotification, updateUser }}>
 			{children}
 		</AuthContext.Provider>
 	)

@@ -12,6 +12,7 @@ import ProtectedRoute from "./components/ProtectedRoute"
 import NotFound from "./pages/NotFound"
 import Dashboard from "./pages/Dashboard"
 import Detect from "./pages/Detect"
+import Profile from "./pages/Profile"
 import SessionExpiredModal from "./components/SessionExpiredModal"
 import { useAuth } from "./contexts/AuthContext"
 
@@ -58,6 +59,11 @@ export default function App() {
 						<Detect />
 					</ProtectedRoute>
 				} />
+				<Route path="/profile" element={
+					<ProtectedRoute>
+						<Profile />
+					</ProtectedRoute>
+				} />
 
 				{/* 404 - Must be last */}
 				<Route path="*" element={<NotFound />} />
@@ -65,3 +71,4 @@ export default function App() {
 		</>
 	)
 }
+

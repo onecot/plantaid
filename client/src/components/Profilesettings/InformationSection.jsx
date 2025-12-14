@@ -1,10 +1,9 @@
-import { User, Mail, Save } from "lucide-react";
+import { User, Mail, Save, Loader2 } from "lucide-react";
 
 export function ProfileInformationSection({
   displayName,
   setDisplayName,
   email,
-  setEmail,
   errors,
   isSaving,
   onSave,
@@ -26,9 +25,8 @@ export function ProfileInformationSection({
             type="text"
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
-            className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none ${
-              errors.displayName ? "border-red-500" : "border-gray-300"
-            }`}
+            className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none ${errors.displayName ? "border-red-500" : "border-gray-300"
+              }`}
             placeholder="Enter your display name"
           />
           {errors.displayName && (
@@ -36,7 +34,7 @@ export function ProfileInformationSection({
           )}
         </div>
 
-        {/* Email */}
+        {/* Email (Read-only) */}
         <div>
           <label className="block text-sm text-gray-700 mb-2">
             <div className="flex items-center gap-2">
@@ -47,15 +45,13 @@ export function ProfileInformationSection({
           <input
             type="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none ${
-              errors.email ? "border-red-500" : "border-gray-300"
-            }`}
-            placeholder="Enter your email"
+            disabled
+            className="w-full px-4 py-2 border border-gray-200 rounded-lg bg-gray-100 text-gray-500 cursor-not-allowed"
+            placeholder="your@email.com"
           />
-          {errors.email && (
-            <p className="text-sm text-red-600 mt-1">{errors.email}</p>
-          )}
+          <p className="text-xs text-gray-500 mt-1">
+            Email address cannot be changed at this time.
+          </p>
         </div>
 
         {/* Save Button */}
@@ -63,10 +59,19 @@ export function ProfileInformationSection({
           <button
             onClick={onSave}
             disabled={isSaving}
-            className="flex items-center gap-2 px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
-            <Save className="w-4 h-4" />
-            {isSaving ? "Saving..." : "Save Changes"}
+            {isSaving ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                Saving...
+              </>
+            ) : (
+              <>
+                <Save className="w-4 h-4" />
+                Save Changes
+              </>
+            )}
           </button>
         </div>
       </div>

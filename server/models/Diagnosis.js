@@ -90,6 +90,16 @@ const Diagnosis = {
             .eq('user_id', userId)
             .select()
     },
+
+    /**
+     * Delete all diagnoses for a user
+     */
+    async deleteAllByUserId(userId) {
+        return await supabaseAdmin
+            .from('diagnoses')
+            .delete()
+            .eq('user_id', userId)
+    },
 }
 
 export default Diagnosis
