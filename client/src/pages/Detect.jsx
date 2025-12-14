@@ -4,7 +4,7 @@ import Header from '../components/layout/Header'
 import Footer from '../components/layout/Footer'
 import Toast, { useToast } from '../components/common/Toast'
 import EditableRecommendation from '../components/common/EditableRecommendation'
-import { Upload, Loader2, ArrowLeft, Save, Trash2 } from 'lucide-react'
+import { Upload, Loader2, ArrowLeft, Save, Trash2, X, AlertTriangle } from 'lucide-react'
 import { API_BASE } from '../utils/api'
 
 export default function Detect() {
@@ -516,17 +516,30 @@ export default function Detect() {
                     onClick={cancelDiscard}
                 >
                     <div
-                        className="bg-white rounded-xl p-6 max-w-md w-full"
+                        className="bg-white rounded-xl p-6 max-w-md w-full shadow-xl"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <h2 className="text-lg font-semibold mb-2">Discard Diagnosis?</h2>
+                        <div className="flex items-center justify-between mb-4">
+                            <div className="flex items-center gap-3">
+                                <div className="p-2 bg-red-100 rounded-lg">
+                                    <AlertTriangle className="w-5 h-5 text-red-600" />
+                                </div>
+                                <h2 className="text-lg font-semibold text-gray-800">Discard Diagnosis?</h2>
+                            </div>
+                            <button
+                                onClick={cancelDiscard}
+                                className="p-1 text-gray-400 hover:text-gray-600 transition cursor-pointer"
+                            >
+                                <X size={20} />
+                            </button>
+                        </div>
                         <p className="text-sm text-gray-600 mb-6">
                             Are you sure you want to discard this diagnosis? This action cannot be undone and the results will be lost.
                         </p>
                         <div className="flex gap-3 justify-end">
                             <button
                                 onClick={cancelDiscard}
-                                className="px-4 py-2.5 bg-gray-200 hover:bg-gray-300 text-gray-800 text-sm font-medium rounded-lg transition cursor-pointer"
+                                className="px-4 py-2.5 border border-gray-300 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-50 transition cursor-pointer"
                             >
                                 Cancel
                             </button>

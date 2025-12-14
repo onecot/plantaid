@@ -1,26 +1,34 @@
-import { useState } from "react";
-import { AlertTriangle } from "lucide-react";
-
-
-
+import { useState, useEffect } from "react";
+import { AlertTriangle, X } from "lucide-react";
 
 export function DeleteAccountModal({ show, onClose, onConfirm }) {
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
 
+  // Handle Escape key to close
+  useEffect(() => {
+    function handleKeyDown(e) {
+      if (e.key === 'Escape') {
+        handleClose();
+      }
+    }
+
+    if (show) {
+      document.addEventListener('keydown', handleKeyDown);
+    }
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [show]);
+
   if (!show) return null;
 
   const handleConfirm = () => {
-  const success = onConfirm(deleteConfirmText);
-
-  if (success !== false) {
-    setDeleteConfirmText("");
-    onClose();
-
-    // 👉 QUAY VỀ HOME
-    window.location.href = "https://plant-aid.vercel.app/";
-  }
-};
-
+    const success = onConfirm(deleteConfirmText);
+    if (success !== false) {
+      setDeleteConfirmText("");
+    }
+  };
 
   const handleClose = () => {
     setDeleteConfirmText("");
@@ -28,15 +36,29 @@ export function DeleteAccountModal({ show, onClose, onConfirm }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-lg max-w-md w-full p-6">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="p-2 bg-red-100 rounded-full">
-            <AlertTriangle className="w-6 h-6 text-red-600" />
+    <div
+      className="fixed inset-0 bg-black/30 flex items-center justify-center p-4 z-50"
+      onClick={handleClose}
+    >
+      <div
+        className="bg-white rounded-xl max-w-md w-full p-6 shadow-xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-red-100 rounded-lg">
+              <AlertTriangle className="w-5 h-5 text-red-600" />
+            </div>
+            <h2 className="text-lg font-semibold text-gray-800">Delete Account?</h2>
           </div>
-          <h3 className="text-xl text-gray-900">Delete Account?</h3>
+          <button
+            onClick={handleClose}
+            className="p-1 text-gray-400 hover:text-gray-600 transition cursor-pointer"
+          >
+            <X size={20} />
+          </button>
         </div>
-        <p className="text-gray-600 mb-4">
+        <p className="text-sm text-gray-600 mb-4">
           Are you sure you want to delete your account? This will permanently remove
           all your data, including your profile, scan history, and settings. This
           action cannot be undone.
@@ -49,21 +71,21 @@ export function DeleteAccountModal({ show, onClose, onConfirm }) {
             type="text"
             value={deleteConfirmText}
             onChange={(e) => setDeleteConfirmText(e.target.value)}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent outline-none"
+            className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent outline-none text-sm"
             placeholder="Type DELETE"
           />
         </div>
         <div className="flex gap-3 justify-end">
           <button
             onClick={handleClose}
-            className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+            className="px-4 py-2.5 border border-gray-300 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-50 transition cursor-pointer"
           >
             Cancel
           </button>
           <button
             onClick={handleConfirm}
             disabled={deleteConfirmText !== "DELETE"}
-            className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-4 py-2.5 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
             Delete Account
           </button>

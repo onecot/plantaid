@@ -22,7 +22,7 @@ export function DangerZoneSection({ onDeleteHistory, onDeleteAccount }) {
           </div>
           <button
             onClick={onDeleteHistory}
-            className="px-4 py-2 border border-red-300 text-red-600 rounded-lg hover:bg-red-50 transition-colors whitespace-nowrap"
+            className="px-4 py-2 border border-red-300 text-red-600 rounded-lg hover:bg-red-50 transition-colors whitespace-nowrap cursor-pointer"
           >
             Delete History
           </button>
@@ -38,7 +38,7 @@ export function DangerZoneSection({ onDeleteHistory, onDeleteAccount }) {
           </div>
           <button
             onClick={onDeleteAccount}
-            className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors whitespace-nowrap"
+            className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors whitespace-nowrap cursor-pointer"
           >
             Delete Account
           </button>
