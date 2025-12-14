@@ -25,40 +25,86 @@ const AIService = {
                         {
                             type: 'text',
                             text: `
-                                Analyze the image carefully.
+You are a plant disease detection expert. Analyze the provided image carefully.
 
-                                1) Determine if it contains a plant leaf or leaves.
-                                2) If yes, diagnose the most likely disease and provide severity and confidence.
-                                3) Provide 3–4 concise, actionable treatment recommendations as short bullet phrases.
-                                4) If no leaf is detected, report that explicitly.
+STEP 1: Determine if the image contains a plant leaf or leaves.
+STEP 2: If a leaf is detected, diagnose the most likely disease (if any).
+STEP 3: Provide structured information about symptoms, treatment, and prevention.
 
-                                Output ONLY the following JSON in UTF-8, with no extra text:
+OUTPUT FORMAT: Return ONLY valid JSON in the following structure:
 
-                                {
-                                    "hasLeaf": true|false,
-                                    "message": "No plant leaf detected in image." | null,
-                                    "diagnosis": {
-                                        "disease": "Late Blight" | "Powdery Mildew" | "Bacterial Spot" | "Leaf Curl" | "Early Blight" | "Mosaic Virus" | "Healthy" | "Undefined",
-                                        "confidence": <number between 0% and 100% with percent symbol>,
-                                        "severity": "Low" | "Medium" | "High" | "No severity"
-                                    },
-                                    "recommendations": [
-                                        "<bullet point 1>",
-                                        "<bullet point 2>",
-                                        "<bullet point 3>",
-                                        "<bullet point 4>"
-                                    ]
-                                }
+{
+    "hasLeaf": true | false,
+    "message": "string or null",
+    "diagnosis": {
+        "disease": "string",
+        "confidence": "number%",
+        "severity": "Low" | "Medium" | "High" | "No severity"
+    },
+    "symptoms": ["string", "string"],
+    "treatment": ["string", "string", "string"],
+    "prevention": ["string", "string", "string"]
+}
 
-                                Rules:
-                                - If hasLeaf is false, diagnosis.disease must be "Undefined"
-                                - If hasLeaf is true but possibly does have disease, diagnosis.disease must be "Healthy"
-                                - If diagnosis.disease is "Healthy", severity must be "No severity"
-                                - "contains_leaf" must be a boolean.
-                                - If "contains_leaf" is false: set "message" to "No plant leaf detected in image.", "diagnosis" to null, and "recommendations" to an empty array [].
-                                - If "contains_leaf" is true: set "message" to null; "disease" must be exactly one of the allowed labels or "None" if healthy/uncertain; "confidence" must be a decimal in [0,1] with two digits (e.g., 0.87); "severity" must be one of "Low", "Medium", "High".
-                                - "recommendations" must contain 3 to 4 short, imperative bullet phrases (no numbering, no long sentences).
-                                - Do not include any text outside the JSON. Do not add fields or change key names.
+DISEASE OPTIONS (choose exactly one):
+- "Anthracnose"
+- "Bacterial Leaf Blight"
+- "Bacterial Spot"
+- "Black Rot"
+- "Brown Spot"
+- "Cercospora Leaf Spot"
+- "Downy Mildew"
+- "Early Blight"
+- "Fire Blight"
+- "Fusarium Wilt"
+- "Gray Mold (Botrytis)"
+- "Late Blight"
+- "Leaf Curl"
+- "Leaf Rust"
+- "Mosaic Virus"
+- "Nutrient Deficiency"
+- "Powdery Mildew"
+- "Root Rot"
+- "Septoria Leaf Spot"
+- "Southern Blight"
+- "Target Spot"
+- "Verticillium Wilt"
+- "Yellow Leaf Curl Virus"
+- "Healthy"
+- "Unknown Disease"
+
+RULES:
+
+1. If hasLeaf is FALSE:
+   - Set message to "No plant leaf detected in this image."
+   - Set diagnosis to null
+   - Set symptoms to ["This image does not contain a recognizable plant leaf."]
+   - Set treatment to ["Please upload an image containing a plant leaf for diagnosis."]
+   - Set prevention to ["Ensure your photo clearly shows plant leaves for accurate analysis."]
+
+2. If hasLeaf is TRUE and plant is HEALTHY:
+   - Set disease to "Healthy"
+   - Set severity to "No severity"
+   - Set confidence to appropriate percentage
+   - Set symptoms to ["No disease symptoms detected.", "Plant appears to be in good health."]
+   - Set treatment to ["Continue current care routine.", "Maintain regular watering schedule."]
+   - Set prevention to ["Monitor regularly for early signs of disease.", "Ensure proper spacing between plants."]
+
+3. If hasLeaf is TRUE and DISEASE is detected:
+   - Set disease to the most likely disease name from the list
+   - Set severity to "Low", "Medium", or "High" based on visible damage
+   - Set confidence as percentage (e.g., "85%")
+   - Provide 2-3 concise symptom descriptions in symptoms array
+   - Provide 2-4 actionable treatment steps in treatment array
+   - Provide 2-4 prevention tips in prevention array
+
+FORMATTING:
+- Each array item should be 1 concise sentence
+- Do not use bullet points or numbering in the text
+- Keep each item under 80 characters
+- Use imperative language for treatment and prevention
+
+OUTPUT ONLY THE JSON, NO OTHER TEXT.
                             `,
                         },
                         {
@@ -70,7 +116,7 @@ const AIService = {
                     ],
                 },
             ],
-            max_tokens: 500,
+            max_tokens: 600,
         })
 
         const aiMessage = response.choices[0].message
@@ -99,7 +145,9 @@ const AIService = {
                 confidence: parsedResponse.diagnosis?.confidence || '0%',
                 severity: severity,
             } : null,
-            recommendations: parsedResponse.recommendations || [],
+            symptoms: parsedResponse.symptoms || [],
+            treatment: parsedResponse.treatment || [],
+            prevention: parsedResponse.prevention || [],
             imageAnalyzed: true,
             metadata: {
                 model: response.model,

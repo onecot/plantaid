@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { AlertTriangle, X } from "lucide-react";
+import Button from "../common/Button";
 
 export function DeleteAccountModal({ show, onClose, onConfirm }) {
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
@@ -76,19 +77,16 @@ export function DeleteAccountModal({ show, onClose, onConfirm }) {
           />
         </div>
         <div className="flex gap-3 justify-end">
-          <button
-            onClick={handleClose}
-            className="px-4 py-2.5 border border-gray-300 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-50 transition cursor-pointer"
-          >
+          <Button variant="outline" onClick={handleClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="danger"
             onClick={handleConfirm}
             disabled={deleteConfirmText !== "DELETE"}
-            className="px-4 py-2.5 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
             Delete Account
-          </button>
+          </Button>
         </div>
       </div>
     </div>

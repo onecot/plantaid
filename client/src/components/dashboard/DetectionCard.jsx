@@ -7,8 +7,8 @@ export default function DetectionCard({ name, intensity, date, image, percent, d
     // Determine severity badge color
     const getSeverityColor = () => {
         if (intensity === 'No severity') return 'bg-gray-100 text-gray-600'
-        if (intensity === 'Low') return 'bg-green-100 text-green-700'
-        if (intensity === 'Medium') return 'bg-yellow-100 text-yellow-700'
+        if (intensity === 'Low') return 'bg-emerald-100 text-emerald-700'
+        if (intensity === 'Medium') return 'bg-amber-100 text-amber-700'
         if (intensity === 'High') return 'bg-red-100 text-red-700'
         return 'bg-gray-100 text-gray-600' // Default
     }

@@ -72,7 +72,7 @@ export const diagnose = async (req, res) => {
  */
 export const saveDiagnosis = async (req, res) => {
     try {
-        const { userId, imageUrl, diagnosis, recommendations, hasLeaf, message, metadata, note } = req.body
+        const { userId, imageUrl, diagnosis, symptoms, treatment, prevention, hasLeaf, message, metadata, note } = req.body
 
         if (!userId) {
             return res.status(400).json({
@@ -87,7 +87,9 @@ export const saveDiagnosis = async (req, res) => {
             hasLeaf,
             message,
             diagnosis,
-            recommendations,
+            symptoms,
+            treatment,
+            prevention,
             metadata,
             note,
         })
@@ -160,7 +162,7 @@ export const getUserDiagnoses = async (req, res) => {
 export const updateDiagnosis = async (req, res) => {
     try {
         const { diagnosisId } = req.params
-        const { userId, recommendations, note } = req.body
+        const { userId, symptoms, treatment, prevention, note } = req.body
 
         if (!userId) {
             return res.status(400).json({
@@ -171,7 +173,9 @@ export const updateDiagnosis = async (req, res) => {
 
         // Build updates object with only provided fields
         const updates = {}
-        if (recommendations !== undefined) updates.recommendations = recommendations
+        if (symptoms !== undefined) updates.symptoms = symptoms
+        if (treatment !== undefined) updates.treatment = treatment
+        if (prevention !== undefined) updates.prevention = prevention
         if (note !== undefined) updates.note = note
 
         if (Object.keys(updates).length === 0) {

@@ -8,7 +8,9 @@ CREATE TABLE IF NOT EXISTS diagnoses (
     disease TEXT,
     confidence TEXT,
     severity TEXT,
-    recommendations JSONB,
+    symptoms JSONB,
+    treatment JSONB,
+    prevention JSONB,
     note TEXT,
     model TEXT,
     tokens_used INTEGER DEFAULT 0,
@@ -16,7 +18,12 @@ CREATE TABLE IF NOT EXISTS diagnoses (
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- Migration: Add note column if it doesn't exist
+-- Migration: Add new columns and remove old recommendations column
+-- Run these on existing database:
+-- ALTER TABLE diagnoses DROP COLUMN IF EXISTS recommendations;
+-- ALTER TABLE diagnoses ADD COLUMN IF NOT EXISTS symptoms JSONB;
+-- ALTER TABLE diagnoses ADD COLUMN IF NOT EXISTS treatment JSONB;
+-- ALTER TABLE diagnoses ADD COLUMN IF NOT EXISTS prevention JSONB;
 ALTER TABLE diagnoses ADD COLUMN IF NOT EXISTS note TEXT;
 
 -- Create index for faster queries by user_id

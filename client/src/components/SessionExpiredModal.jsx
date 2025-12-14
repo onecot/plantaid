@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { AlertTriangle } from 'lucide-react'
+import Button from './common/Button'
 
 export default function SessionExpiredModal() {
     const { sessionExpired, clearExpiredNotification } = useAuth()
@@ -32,25 +33,19 @@ export default function SessionExpiredModal() {
         <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50 p-4">
             <div className="bg-white rounded-xl p-6 max-w-md w-full shadow-xl">
                 <div className="flex items-center gap-3 mb-4">
-                    <AlertTriangle className="text-yellow-600" size={24} />
+                    <AlertTriangle className="text-amber-600" size={24} />
                     <h2 className="text-lg font-semibold">Session Expired</h2>
                 </div>
                 <p className="text-sm text-gray-600 mb-6">
                     Your session has expired for security reasons. Please log in again to continue using PlantAid.
                 </p>
                 <div className="flex gap-3 justify-end">
-                    <button
-                        onClick={handleDismiss}
-                        className="px-4 py-2.5 bg-gray-200 hover:bg-gray-300 text-gray-800 text-sm font-medium rounded-lg transition cursor-pointer"
-                    >
+                    <Button variant="secondary" onClick={handleDismiss}>
                         Dismiss
-                    </button>
-                    <button
-                        onClick={handleLogin}
-                        className="px-4 py-2.5 bg-green-600 hover:bg-green-700 text-white text-sm font-medium rounded-lg transition cursor-pointer"
-                    >
+                    </Button>
+                    <Button variant="primary" onClick={handleLogin}>
                         Log In
-                    </button>
+                    </Button>
                 </div>
             </div>
         </div>

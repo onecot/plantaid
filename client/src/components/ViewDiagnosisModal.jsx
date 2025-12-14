@@ -1,11 +1,11 @@
-import { useState, useEffect, useCallback } from 'react'
-import { X, Leaf, AlertTriangle, CheckCircle, Trash2, Save } from 'lucide-react'
-import EditableRecommendation from './common/EditableRecommendation'
+import { useState, useEffect } from 'react'
+import { X, Leaf, AlertTriangle, CheckCircle, Trash2, Save, AlertCircle, Eye, Stethoscope, ShieldCheck } from 'lucide-react'
 import UnsavedChangesModal from './UnsavedChangesModal'
+import Button from './common/Button'
 import { API_BASE } from '../utils/api'
 
 export default function ViewDiagnosisModal({ isOpen, onClose, diagnosis, onRemove, onUpdate, showToast }) {
-    const [editedRecommendations, setEditedRecommendations] = useState([])
+    const [activeInfoTab, setActiveInfoTab] = useState('symptoms')
     const [note, setNote] = useState('')
     const [hasChanges, setHasChanges] = useState(false)
     const [isSaving, setIsSaving] = useState(false)
@@ -14,25 +14,18 @@ export default function ViewDiagnosisModal({ isOpen, onClose, diagnosis, onRemov
     // Initialize state when diagnosis changes
     useEffect(() => {
         if (diagnosis) {
-            setEditedRecommendations(diagnosis.recommendations || [])
             setNote(diagnosis.note || '')
+            setActiveInfoTab('symptoms')
             setHasChanges(false)
         }
     }, [diagnosis])
 
-    // Track changes
+    // Track changes (only note can be edited now)
     useEffect(() => {
         if (!diagnosis) return
-
-        const originalRecs = JSON.stringify(diagnosis.recommendations || [])
-        const currentRecs = JSON.stringify(editedRecommendations)
         const originalNote = diagnosis.note || ''
-
-        const recsChanged = originalRecs !== currentRecs
-        const noteChanged = note !== originalNote
-
-        setHasChanges(recsChanged || noteChanged)
-    }, [diagnosis, editedRecommendations, note])
+        setHasChanges(note !== originalNote)
+    }, [diagnosis, note])
 
     // Handle browser tab close warning
     useEffect(() => {
@@ -69,14 +62,6 @@ export default function ViewDiagnosisModal({ isOpen, onClose, diagnosis, onRemov
         }
     }, [isOpen, hasChanges])
 
-    const handleRecommendationChange = useCallback((index, newValue) => {
-        setEditedRecommendations(prev => {
-            const updated = [...prev]
-            updated[index] = newValue
-            return updated
-        })
-    }, [])
-
     async function handleSave() {
         if (!diagnosis || !hasChanges) return
 
@@ -93,7 +78,6 @@ export default function ViewDiagnosisModal({ isOpen, onClose, diagnosis, onRemov
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     userId: user.id,
-                    recommendations: editedRecommendations,
                     note: note,
                 }),
             })
@@ -126,7 +110,6 @@ export default function ViewDiagnosisModal({ isOpen, onClose, diagnosis, onRemov
 
     function handleDiscardChanges() {
         setShowUnsavedModal(false)
-        setEditedRecommendations(diagnosis?.recommendations || [])
         setNote(diagnosis?.note || '')
         setHasChanges(false)
         showToast?.('Changes discarded', 'info')
@@ -141,11 +124,19 @@ export default function ViewDiagnosisModal({ isOpen, onClose, diagnosis, onRemov
 
     if (!isOpen || !diagnosis) return null
 
+    // Get data arrays (handle both old and new schema)
+    const symptoms = diagnosis.symptoms || []
+    const treatment = diagnosis.treatment || []
+    const prevention = diagnosis.prevention || []
+    // Fallback for old data with recommendations
+    const hasNewSchema = symptoms.length > 0 || treatment.length > 0 || prevention.length > 0
+    const recommendations = diagnosis.recommendations || []
+
     // Determine severity badge color
     const getSeverityColor = () => {
         if (diagnosis.severity === 'No severity') return 'bg-gray-100 text-gray-600'
-        if (diagnosis.severity === 'Low') return 'bg-green-100 text-green-700'
-        if (diagnosis.severity === 'Medium') return 'bg-yellow-100 text-yellow-700'
+        if (diagnosis.severity === 'Low') return 'bg-emerald-100 text-emerald-700'
+        if (diagnosis.severity === 'Medium') return 'bg-amber-100 text-amber-700'
         if (diagnosis.severity === 'High') return 'bg-red-100 text-red-700'
         return 'bg-gray-100 text-gray-600'
     }
@@ -168,6 +159,25 @@ export default function ViewDiagnosisModal({ isOpen, onClose, diagnosis, onRemov
     }
 
     const statusInfo = getStatusInfo()
+
+    // Get current tab content
+    const getTabContent = () => {
+        if (!hasNewSchema && recommendations.length > 0) {
+            // Legacy: show old recommendations
+            return recommendations
+        }
+
+        switch (activeInfoTab) {
+            case 'symptoms':
+                return symptoms
+            case 'treatment':
+                return treatment
+            case 'prevention':
+                return prevention
+            default:
+                return []
+        }
+    }
 
     return (
         <>
@@ -204,44 +214,64 @@ export default function ViewDiagnosisModal({ isOpen, onClose, diagnosis, onRemov
                     <div className="p-6 overflow-y-auto flex-1">
                         <div className="grid md:grid-cols-2 gap-6">
                             {/* Image Section */}
-                            <div className="space-y-4">
+                            <div>
                                 <img
                                     src={diagnosis.image_url}
                                     alt="Plant scan"
                                     className="w-full h-64 object-cover rounded-xl border border-gray-200"
                                 />
-                                <div className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg ${statusInfo.color}`}>
-                                    {statusInfo.icon}
-                                    <span className="font-medium">{statusInfo.label}</span>
-                                </div>
                             </div>
 
                             {/* Details Section */}
                             <div className="space-y-4">
-                                {/* Disease Name */}
-                                <div>
-                                    <p className="text-sm text-gray-500 mb-1">Detected Condition</p>
-                                    <div className="flex items-center gap-3">
-                                        <p className="text-2xl font-semibold text-gray-800">
-                                            {diagnosis.disease || 'No Disease'}
+                                {/* Status Card - Dynamic based on detection result */}
+                                {!diagnosis.has_leaf ? (
+                                    /* Non-leaf case - Gray styling with info message */
+                                    <div className="rounded-lg p-4 bg-gray-100 border-l-4 border-gray-400">
+                                        <div className="flex items-center gap-2 mb-2">
+                                            <AlertCircle size={20} className="text-gray-500" />
+                                            <h3 className="text-xl font-bold text-gray-700">No Leaf Detected</h3>
+                                        </div>
+                                        <p className="text-sm text-gray-600">
+                                            The uploaded image does not appear to contain a plant leaf.
                                         </p>
-                                        <span className={`px-2 py-1 rounded-md text-xs font-medium ${getSeverityColor()}`}>
-                                            {diagnosis.severity || 'N/A'}
-                                        </span>
                                     </div>
-                                </div>
+                                ) : (
+                                    /* Disease/Healthy case */
+                                    <div className={`rounded-lg p-4 ${diagnosis.disease === 'Healthy' || diagnosis.disease === 'None'
+                                        ? 'bg-emerald-50 border-l-4 border-emerald-500'
+                                        : 'bg-amber-50 border-l-4 border-amber-500'
+                                        }`}>
+                                        <h3 className={`text-xl font-bold ${diagnosis.disease === 'Healthy' || diagnosis.disease === 'None'
+                                            ? 'text-emerald-800'
+                                            : 'text-gray-900'
+                                            }`}>
+                                            {diagnosis.disease || 'No Disease'}
+                                        </h3>
+                                        <div className="flex items-center gap-2 mt-2">
+                                            <span className={`px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wide ${getSeverityColor()}`}>
+                                                {diagnosis.severity || 'N/A'}
+                                            </span>
+                                        </div>
+                                    </div>
+                                )}
 
                                 {/* Confidence */}
                                 <div>
-                                    <p className="text-sm text-gray-500 mb-1">Confidence Level</p>
-                                    <div className="flex items-center gap-2">
-                                        <div className="flex-1 h-3 bg-gray-200 rounded-full overflow-hidden">
+                                    <p className="text-sm text-gray-500 mb-2">Confidence Level</p>
+                                    <div className="flex items-center gap-3">
+                                        <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
                                             <div
-                                                className="h-full bg-gradient-to-r from-green-400 to-green-600 rounded-full transition-all"
+                                                className={`h-full rounded-full transition-all ${!diagnosis.has_leaf
+                                                    ? 'bg-gray-400'
+                                                    : diagnosis.disease === 'Healthy' || diagnosis.disease === 'None'
+                                                        ? 'bg-emerald-500'
+                                                        : 'bg-amber-500'
+                                                    }`}
                                                 style={{ width: diagnosis.confidence || '0%' }}
                                             />
                                         </div>
-                                        <span className="text-lg font-semibold text-gray-700 min-w-[60px] text-right">
+                                        <span className="text-lg font-semibold text-gray-700 min-w-[50px]">
                                             {diagnosis.confidence || 'N/A'}
                                         </span>
                                     </div>
@@ -265,19 +295,64 @@ export default function ViewDiagnosisModal({ isOpen, onClose, diagnosis, onRemov
                             </div>
                         </div>
 
-                        {/* Recommendations Section */}
-                        {editedRecommendations.length > 0 && (
-                            <div className="mt-6 pt-6 border-t border-gray-200">
-                                <h3 className="text-lg font-semibold text-gray-800 mb-4">Treatment Recommendations</h3>
-                                <p className="text-sm text-gray-500 mb-3">Hover over a recommendation to edit it</p>
+                        {diagnosis.has_leaf && (hasNewSchema || recommendations.length > 0) && (
+                            <div className="mt-6">
+                                {hasNewSchema ? (
+                                    <>
+                                        {/* Tab Bar - Clean underline style */}
+                                        <div className="flex border-b border-gray-200 mb-4">
+                                            <button
+                                                className={`flex-1 py-2.5 text-sm font-medium transition border-b-2 -mb-px cursor-pointer ${activeInfoTab === 'symptoms'
+                                                    ? 'border-green-600 text-green-600'
+                                                    : 'border-transparent text-gray-500 hover:text-gray-700'
+                                                    }`}
+                                                onClick={() => setActiveInfoTab('symptoms')}
+                                            >
+                                                Symptoms
+                                            </button>
+                                            <button
+                                                className={`flex-1 py-2.5 text-sm font-medium transition border-b-2 -mb-px cursor-pointer ${activeInfoTab === 'treatment'
+                                                    ? 'border-green-600 text-green-600'
+                                                    : 'border-transparent text-gray-500 hover:text-gray-700'
+                                                    }`}
+                                                onClick={() => setActiveInfoTab('treatment')}
+                                            >
+                                                Treatment
+                                            </button>
+                                            <button
+                                                className={`flex-1 py-2.5 text-sm font-medium transition border-b-2 -mb-px cursor-pointer ${activeInfoTab === 'prevention'
+                                                    ? 'border-green-600 text-green-600'
+                                                    : 'border-transparent text-gray-500 hover:text-gray-700'
+                                                    }`}
+                                                onClick={() => setActiveInfoTab('prevention')}
+                                            >
+                                                Prevention
+                                            </button>
+                                        </div>
+
+                                        {/* Section Header with Icon */}
+                                        <div className="flex items-center gap-2 mb-3">
+                                            {activeInfoTab === 'symptoms' && <Eye size={20} className="text-amber-600" />}
+                                            {activeInfoTab === 'treatment' && <Stethoscope size={20} className="text-sky-600" />}
+                                            {activeInfoTab === 'prevention' && <ShieldCheck size={20} className="text-emerald-600" />}
+                                            <h4 className="text-lg font-semibold text-gray-800">
+                                                {activeInfoTab === 'symptoms' && 'Identified Symptoms'}
+                                                {activeInfoTab === 'treatment' && 'Recommended Treatment'}
+                                                {activeInfoTab === 'prevention' && 'Prevention Tips'}
+                                            </h4>
+                                        </div>
+                                    </>
+                                ) : (
+                                    <h3 className="text-lg font-semibold text-gray-800 mb-4">Treatment Recommendations</h3>
+                                )}
+
+                                {/* Tab Content - Numbered circles */}
                                 <ul className="space-y-3">
-                                    {editedRecommendations.map((rec, index) => (
-                                        <EditableRecommendation
-                                            key={index}
-                                            value={rec}
-                                            onChange={handleRecommendationChange}
-                                            index={index}
-                                        />
+                                    {getTabContent().map((item, index) => (
+                                        <li key={index} className="flex items-start gap-3">
+                                            <span className="flex-shrink-0 w-6 h-6 bg-green-600 text-white text-sm font-medium rounded-full flex items-center justify-center">{index + 1}</span>
+                                            <span className="text-gray-700">{item}</span>
+                                        </li>
                                     ))}
                                 </ul>
                             </div>
@@ -300,37 +375,32 @@ export default function ViewDiagnosisModal({ isOpen, onClose, diagnosis, onRemov
                     <div className="flex justify-between p-6 border-t border-gray-200">
                         <div className="flex gap-2">
                             {onRemove && (
-                                <button
+                                <Button
+                                    variant="danger"
+                                    icon={Trash2}
                                     onClick={() => { onRemove(diagnosis); onClose(); }}
-                                    className="px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg transition cursor-pointer flex items-center gap-2"
                                 >
-                                    <Trash2 size={16} />
                                     Remove
-                                </button>
+                                </Button>
                             )}
                         </div>
                         <div className="flex gap-2">
-                            <button
+                            <Button
+                                variant="primary"
+                                icon={Save}
+                                loading={isSaving}
+                                disabled={!hasChanges}
                                 onClick={handleSave}
-                                disabled={!hasChanges || isSaving}
-                                className={`px-4 py-2.5 text-sm font-medium rounded-lg transition flex items-center gap-2 ${hasChanges && !isSaving
-                                    ? 'bg-green-600 hover:bg-green-700 text-white cursor-pointer'
-                                    : 'bg-gray-200 text-gray-500 cursor-not-allowed'
-                                    }`}
                             >
-                                <Save size={16} />
                                 {isSaving ? 'Saving...' : 'Save'}
-                            </button>
-                            <button
-                                onClick={handleClose}
-                                className="px-6 py-2.5 bg-gray-200 hover:bg-gray-300 text-gray-700 text-sm font-medium rounded-lg transition cursor-pointer"
-                            >
+                            </Button>
+                            <Button variant="secondary" onClick={handleClose}>
                                 Close
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 </div>
-            </div>
+            </div >
 
             <UnsavedChangesModal
                 isOpen={showUnsavedModal}

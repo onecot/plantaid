@@ -260,16 +260,13 @@ export default function Dashboard() {
                             <h2 className="text-xl font-medium">Start New Detection</h2>
                             <p className="mt-2 text-gray-600">Upload a plant image to check for diseases</p>
                         </div>
-                        <div onClick={() => setIsModalOpen(true)} className="cursor-pointer">
-                            <Button
-                                buttonName="New detection"
-                                buttonIcon={<Camera size={16} />}
-                                textColor="text-white"
-                                bgColor="bg-green-600"
-                                hoverBgColor="hover:bg-green-700"
-                                moreOptions="text-sm font-medium"
-                            />
-                        </div>
+                        <Button
+                            variant="primary"
+                            icon={Camera}
+                            onClick={() => setIsModalOpen(true)}
+                        >
+                            New detection
+                        </Button>
                     </div>
 
                     {/* History */}
@@ -372,18 +369,12 @@ export default function Dashboard() {
                             Are you sure you want to delete this diagnosis? This action cannot be undone.
                         </p>
                         <div className="flex gap-3 justify-end">
-                            <button
-                                onClick={cancelDelete}
-                                className="px-4 py-2.5 border border-gray-300 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-50 transition cursor-pointer"
-                            >
+                            <Button variant="outline" onClick={cancelDelete}>
                                 Cancel
-                            </button>
-                            <button
-                                onClick={confirmDelete}
-                                className="px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg transition cursor-pointer"
-                            >
+                            </Button>
+                            <Button variant="danger" onClick={confirmDelete}>
                                 Delete
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 </div>
