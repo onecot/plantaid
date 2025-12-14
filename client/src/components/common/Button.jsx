@@ -1,4 +1,5 @@
 import { Loader2 } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 
 /**
  * Reusable Button component with consistent styling
@@ -10,6 +11,8 @@ import { Loader2 } from 'lucide-react'
  * - danger: Red filled button (destructive actions)
  * - danger-outline: Red border, transparent bg
  * - ghost: No bg, no border (subtle actions)
+ * - white: White/light button for dark backgrounds
+ * - white-outline: Outline on dark backgrounds
  * 
  * Sizes:
  * - sm: Smaller padding
@@ -27,9 +30,12 @@ export default function Button({
     fullWidth = false,
     className = '',
     onClick,
+    link,
     type = 'button',
     ...props
 }) {
+    const navigate = useNavigate()
+
     // Base styles
     const baseStyles = 'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed'
 
@@ -47,7 +53,9 @@ export default function Button({
         outline: 'border border-gray-300 hover:bg-gray-50 text-gray-700 bg-transparent',
         danger: 'bg-red-600 hover:bg-red-700 text-white',
         'danger-outline': 'border border-red-300 hover:bg-red-50 text-red-600 bg-transparent',
-        ghost: 'hover:bg-gray-100 text-gray-600 bg-transparent'
+        ghost: 'hover:bg-gray-100 text-gray-600 bg-transparent',
+        white: 'bg-white hover:bg-gray-100 text-gray-800',
+        'white-outline': 'border border-white/50 hover:bg-white/10 text-white bg-transparent'
     }
 
     const combinedClassName = [
@@ -60,11 +68,20 @@ export default function Button({
 
     const isDisabled = disabled || loading
 
+    const handleClick = (e) => {
+        if (link) {
+            navigate(link)
+        }
+        if (onClick) {
+            onClick(e)
+        }
+    }
+
     return (
         <button
             type={type}
             className={combinedClassName}
-            onClick={onClick}
+            onClick={handleClick}
             disabled={isDisabled}
             {...props}
         >

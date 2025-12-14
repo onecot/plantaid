@@ -19,15 +19,9 @@ export default function Solution() {
                         <p className="mb-8 text-lg text-gray-600 max-w-2xl mx-auto">
                             Harness the power of advanced machine learning to identify plant diseases instantly. Just upload a photo and get actionable treatment recommendations.
                         </p>
-                        <Button
-                            buttonName="Try it now"
-                            buttonIcon={<Upload size={16} />}
-                            bgColor="bg-green-600"
-                            textColor="text-white"
-                            hoverBgColor="hover:bg-green-700"
-                            moreOptions="text-sm font-medium"
-                            link="/login"
-                        />
+                        <Button variant="primary" icon={Upload} link="/login">
+                            Try it now
+                        </Button>
                     </section>
                 </div>
 
@@ -134,21 +128,12 @@ export default function Solution() {
                         <h2 className="text-3xl font-medium text-white mb-4">Ready to Protect Your Plants?</h2>
                         <p className="text-gray-100 mb-8 max-w-xl mx-auto">Start detecting plant diseases today. It's free and takes just seconds.</p>
                         <div className="flex flex-row gap-4 justify-center">
-                            <Button
-                                buttonName="Get started free"
-                                bgColor="bg-gray-100"
-                                moreOptions="text-sm font-medium opacity-100 hover:opacity-90"
-                                link="/login"
-                            />
-                            <Button
-                                buttonName="Log in"
-                                textColor="text-white"
-                                bgColor="bg-white/10"
-                                hoverBgColor="hover:bg-white/20"
-                                borderColor="border-gray-200"
-                                moreOptions="text-sm font-medium"
-                                link="/login"
-                            />
+                            <Button variant="white" link="/login">
+                                Get started free
+                            </Button>
+                            <Button variant="white-outline" link="/login">
+                                Log in
+                            </Button>
                         </div>
                     </div>
                 </section>

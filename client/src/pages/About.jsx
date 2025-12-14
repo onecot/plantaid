@@ -104,21 +104,12 @@ export default function About() {
                         <h2 className="text-3xl font-medium text-white mb-4">Join Us in Protecting Plants</h2>
                         <p className="text-gray-100 mb-8 max-w-xl mx-auto">Start using PlantAid today and help us build a future where plant diseases are detected early and treated effectively.</p>
                         <div className="flex flex-row gap-4 justify-center">
-                            <Button
-                                buttonName="Get started free"
-                                bgColor="bg-gray-100"
-                                moreOptions="text-sm font-medium opacity-100 hover:opacity-90"
-                                link="/login"
-                            />
-                            <Button
-                                buttonName="Log in"
-                                textColor="text-white"
-                                bgColor="bg-white/10"
-                                hoverBgColor="hover:bg-white/20"
-                                borderColor="border-gray-200"
-                                moreOptions="text-sm font-medium"
-                                link="/login"
-                            />
+                            <Button variant="white" link="/login">
+                                Get started free
+                            </Button>
+                            <Button variant="white-outline" link="/login">
+                                Log in
+                            </Button>
                         </div>
                     </div>
                 </section>
