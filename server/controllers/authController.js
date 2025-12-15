@@ -107,7 +107,7 @@ export const forgotPassword = async (req, res) => {
 
         // Determine redirect URL based on environment
         const redirectUrl = process.env.NODE_ENV === 'production'
-            ? 'https://plant-aid.vercel.app/reset-password'
+            ? 'https://plantaid.live/reset-password'
             : 'http://localhost:5173/reset-password'
 
         const { error } = await User.resetPasswordForEmail(email, redirectUrl)
