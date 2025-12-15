@@ -6,7 +6,7 @@
 
 PlantAid uses AI to identify plant diseases from leaf images and provides treatment recommendations. Upload a photo of a plant leaf and get instant disease detection, severity assessment, and actionable treatment suggestions.
 
-🌐 **Live:** [plantaid.live](http://plantaid.live/)
+🌐 **Live:** [plantaid.live](https://plantaid.live/)
 
 ## 📑 Table of Contents
 
