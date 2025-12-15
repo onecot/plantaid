@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { ProfilePictureSection } from "./PictureSection";
 import { ProfileInformationSection } from "./InformationSection";
 import { PasswordSection } from "./PasswordSection";
 import { DangerZoneSection } from "./DangerZoneSection";
@@ -18,14 +17,12 @@ export function ProfileSettings() {
     // Profile state - initialized from user context
     const [displayName, setDisplayName] = useState("");
     const [email, setEmail] = useState("");
-    const [profileImage, setProfileImage] = useState("");
 
     // Initialize from user data
     useEffect(() => {
         if (user) {
             setDisplayName(user.user_metadata?.display_name || user.user_metadata?.full_name || "");
             setEmail(user.email || "");
-            setProfileImage(user.user_metadata?.avatar_url || "");
         }
     }, [user]);
 
@@ -43,23 +40,7 @@ export function ProfileSettings() {
     const [isSaving, setIsSaving] = useState(false);
     const [isChangingPassword, setIsChangingPassword] = useState(false);
 
-    // Handle profile image upload
-    const handleImageUpload = (e) => {
-        const file = e.target.files[0];
-        if (file) {
-            if (file.size > 5 * 1024 * 1024) {
-                showToast("Image size should be less than 5MB", "error");
-                return;
-            }
 
-            const reader = new FileReader();
-            reader.onloadend = () => {
-                setProfileImage(reader.result);
-                showToast("Profile image updated! Don't forget to save changes.", "success");
-            };
-            reader.readAsDataURL(file);
-        }
-    };
 
     // Handle save profile
     const handleSaveProfile = async () => {
@@ -251,11 +232,7 @@ export function ProfileSettings() {
                 <p className="text-gray-600">Manage your account settings and preferences</p>
             </div>
 
-            {/* Profile Picture Section */}
-            <ProfilePictureSection
-                profileImage={profileImage}
-                onImageUpload={handleImageUpload}
-            />
+
 
             {/* Profile Information Section */}
             <ProfileInformationSection

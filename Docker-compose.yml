@@ -14,7 +14,7 @@ services:
   client:
     build: ./client
     ports:
-      - "80:80"
+      - "3001:80"
     depends_on:
       - server
     restart: always

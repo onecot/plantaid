@@ -9,14 +9,14 @@ export default function NotFound() {
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold mt-8">Page not found</h1>
             <Button
-                buttonName="Back to Home"
-                buttonIcon={<House size={16} />}
-                textColor="text-white"
-                bgColor="bg-green-600"
-                hoverBgColor="hover:bg-green-700"
+                variant="primary"
+                size="md"
+                icon={House}
                 link="/"
-                moreOptions="mt-8 text-sm font-medium"
-            />
+                className="mt-8"
+            >
+                Back to Home
+            </Button>
         </div>
     )
 }
