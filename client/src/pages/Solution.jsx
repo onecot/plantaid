@@ -15,7 +15,7 @@ export default function Solution() {
                             <Zap size={16} />
                             Our Solution
                         </div>
-                        <h1 className="mb-6 text-5xl font-medium">AI-Powered Plant <span className="text-green-600">Disease Detection</span></h1>
+                        <h1 className="mb-6 text-3xl sm:text-5xl font-medium">AI-Powered Plant <span className="text-green-600">Disease Detection</span></h1>
                         <p className="mb-8 text-lg text-gray-600 max-w-2xl mx-auto">
                             Harness the power of advanced machine learning to identify plant diseases instantly. Just upload a photo and get actionable treatment recommendations.
                         </p>
@@ -27,7 +27,7 @@ export default function Solution() {
 
                 {/* How It Works */}
                 <section className="xl:w-6xl lg:w-4xl lg:px-0 md:w-full md:px-16 px-4 mx-auto py-16">
-                    <h2 className="text-3xl font-medium mb-12 text-center">How It Works</h2>
+                    <h2 className="text-2xl sm:text-3xl font-medium mb-12 text-center">How It Works</h2>
                     <div className="grid md:grid-cols-4 gap-8">
                         <div className="text-center">
                             <div className="w-16 h-16 bg-green-100 rounded-2xl flex items-center justify-center mx-auto mb-4 relative">
@@ -67,7 +67,7 @@ export default function Solution() {
                 {/* Features */}
                 <section className="bg-white py-16">
                     <div className="xl:w-6xl lg:w-4xl lg:px-0 md:w-full md:px-16 px-4 mx-auto">
-                        <h2 className="text-3xl font-medium mb-12 text-center">Why Choose PlantAid?</h2>
+                        <h2 className="text-2xl sm:text-3xl font-medium mb-12 text-center">Why Choose PlantAid?</h2>
                         <div className="grid md:grid-cols-2 gap-8">
                             <div className="flex gap-4 p-6 rounded-xl border border-gray-200 hover:shadow-lg transition">
                                 <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center flex-shrink-0">
@@ -111,7 +111,7 @@ export default function Solution() {
 
                 {/* Supported Diseases */}
                 <section className="xl:w-6xl lg:w-4xl lg:px-0 md:w-full md:px-16 px-4 mx-auto py-16">
-                    <h2 className="text-3xl font-medium mb-6 text-center">Diseases We Detect</h2>
+                    <h2 className="text-2xl sm:text-3xl font-medium mb-6 text-center">Diseases We Detect</h2>
                     <p className="text-gray-600 text-center mb-12 max-w-xl mx-auto">Our AI can identify these common plant diseases with high accuracy</p>
                     <div className="flex flex-wrap justify-center gap-3">
                         {['Late Blight', 'Powdery Mildew', 'Bacterial Spot', 'Leaf Curl', 'Early Blight', 'Mosaic Virus', 'Rust', 'Anthracnose', 'Downy Mildew', 'Black Spot', 'Leaf Scorch', 'Root Rot'].map((disease, index) => (
@@ -125,7 +125,7 @@ export default function Solution() {
                 {/* CTA Section */}
                 <section className="bg-gradient-to-r from-green-600 to-blue-600 py-16">
                     <div className="xl:w-6xl lg:w-4xl lg:px-0 md:w-full md:px-16 px-4 mx-auto text-center">
-                        <h2 className="text-3xl font-medium text-white mb-4">Ready to Protect Your Plants?</h2>
+                        <h2 className="text-2xl sm:text-3xl font-medium text-white mb-4">Ready to Protect Your Plants?</h2>
                         <p className="text-gray-100 mb-8 max-w-xl mx-auto">Start detecting plant diseases today. It's free and takes just seconds.</p>
                         <div className="flex flex-row gap-4 justify-center">
                             <Button variant="white" link="/login">

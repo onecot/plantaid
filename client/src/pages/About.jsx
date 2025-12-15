@@ -15,7 +15,7 @@ export default function About() {
                             <Leaf size={16} />
                             About PlantAid
                         </div>
-                        <h1 className="mb-6 text-5xl font-medium">Protecting Plants with <span className="text-green-600">AI Technology</span></h1>
+                        <h1 className="mb-6 text-3xl sm:text-5xl font-medium">Protecting Plants with <span className="text-green-600">AI Technology</span></h1>
                         <p className="mb-8 text-lg text-gray-600 max-w-2xl mx-auto">
                             We're on a mission to help farmers, gardeners, and plant enthusiasts detect and treat plant diseases early, saving crops and promoting sustainable agriculture worldwide.
                         </p>
@@ -26,7 +26,7 @@ export default function About() {
                 <section className="xl:w-6xl lg:w-4xl lg:px-0 md:w-full md:px-16 px-4 mx-auto py-16">
                     <div className="grid md:grid-cols-2 gap-12 items-center">
                         <div>
-                            <h2 className="text-3xl font-medium mb-6">Our Story</h2>
+                            <h2 className="text-2xl sm:text-3xl font-medium mb-6">Our Story</h2>
                             <p className="text-gray-600 mb-4">
                                 PlantAid was born from a simple observation: plant diseases cost farmers billions of dollars annually and threaten global food security. Yet most diseases can be treated effectively if caught early.
                             </p>
@@ -50,7 +50,7 @@ export default function About() {
                 {/* Our Values */}
                 <section className="bg-white py-16">
                     <div className="xl:w-6xl lg:w-4xl lg:px-0 md:w-full md:px-16 px-4 mx-auto">
-                        <h2 className="text-3xl font-medium mb-12 text-center">Our Values</h2>
+                        <h2 className="text-2xl sm:text-3xl font-medium mb-12 text-center">Our Values</h2>
                         <div className="grid md:grid-cols-3 gap-8">
                             <div className="text-center p-6">
                                 <div className="w-16 h-16 bg-green-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
@@ -79,7 +79,7 @@ export default function About() {
 
                 {/* Team Section */}
                 <section className="xl:w-6xl lg:w-4xl lg:px-0 md:w-full md:px-16 px-4 mx-auto py-16">
-                    <h2 className="text-3xl font-medium mb-12 text-center">Our Team</h2>
+                    <h2 className="text-2xl sm:text-3xl font-medium mb-12 text-center">Our Team</h2>
                     <div className="grid sm:grid-cols-2 gap-8">
                         <div className="text-center">
                             <div className="w-24 h-24 bg-gradient-to-br from-green-400 to-green-600 rounded-full mx-auto mb-4 flex items-center justify-center">
@@ -101,7 +101,7 @@ export default function About() {
                 {/* CTA Section */}
                 <section className="bg-gradient-to-r from-green-600 to-blue-600 py-16">
                     <div className="xl:w-6xl lg:w-4xl lg:px-0 md:w-full md:px-16 px-4 mx-auto text-center">
-                        <h2 className="text-3xl font-medium text-white mb-4">Join Us in Protecting Plants</h2>
+                        <h2 className="text-2xl sm:text-3xl font-medium text-white mb-4">Join Us in Protecting Plants</h2>
                         <p className="text-gray-100 mb-8 max-w-xl mx-auto">Start using PlantAid today and help us build a future where plant diseases are detected early and treated effectively.</p>
                         <div className="flex flex-row gap-4 justify-center">
                             <Button variant="white" link="/login">

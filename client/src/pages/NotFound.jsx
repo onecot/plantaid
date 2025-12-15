@@ -7,7 +7,7 @@ export default function NotFound() {
             <div className="flex flex-row items-center justify-center">
                 <Leaf className="text-green-600" /><span className="ml-2 text-xl">PlantAid</span>
             </div>
-            <h1 className="text-3xl font-bold mt-8">Page not found</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold mt-8">Page not found</h1>
             <Button
                 buttonName="Back to Home"
                 buttonIcon={<House size={16} />}

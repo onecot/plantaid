@@ -23,3 +23,12 @@ body {
 .animate-slide-in {
 	animation: slide-in 0.3s ease-out forwards;
 }
+
+/* Hide scrollbar for mobile filter tabs */
+.scrollbar-hide {
+	-ms-overflow-style: none;
+	scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+	display: none;
+}

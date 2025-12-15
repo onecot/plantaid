@@ -3,16 +3,17 @@ import { createClient } from '@supabase/supabase-js'
 
 const AuthContext = createContext({})
 
+// Create Supabase client ONCE outside component to prevent multiple instances
+const supabaseUrl = 'https://zoutdkuoqlmlwoyutdhy.supabase.co'
+const supabaseKey = import.meta.env.VITE_SUPABASE_KEY
+const supabase = createClient(supabaseUrl, supabaseKey)
+
 export function AuthProvider({ children }) {
 	const [user, setUser] = useState(null)
 	const [session, setSession] = useState(null)
 	const [loading, setLoading] = useState(true)
 	const [sessionExpired, setSessionExpired] = useState(false)
 
-	// Supabase client (anon key for public profile fetch)
-	const supabaseUrl = 'https://zoutdkuoqlmlwoyutdhy.supabase.co'
-	const supabaseKey = import.meta.env.VITE_SUPABASE_KEY
-	const supabase = createClient(supabaseUrl, supabaseKey)
 
 	useEffect(() => {
 		let cancelled = false

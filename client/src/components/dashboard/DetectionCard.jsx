@@ -52,11 +52,11 @@ export default function DetectionCard({ name, intensity, date, image, percent, d
                 </button>
             </div>
 
-            <img className="sm:max-h-40 h-full max-h-29 sm:w-full w-40 object-cover sm:border-b sm:border-r-0 border-r border-gray-200" src={image} alt="plant" />
+            <img className="sm:h-40 sm:w-full w-28 self-stretch object-cover sm:border-b sm:border-r-0 border-r border-gray-200" src={image} alt="plant" />
             <div className="p-4 grow"> { /* Detection information */}
-                <div className="flex flex-row justify-between items-center font-medium">
-                    <p className="sm:text-lg">{name}</p>
-                    <p className={`px-2 py-1 rounded-md text-xs ${getSeverityColor()}`}>{intensity}</p>
+                <div className="flex flex-row justify-between items-start gap-2 font-medium">
+                    <p className="sm:text-lg text-sm line-clamp-2 flex-1 min-w-0">{name}</p>
+                    <p className={`px-2 py-1 rounded-md text-xs whitespace-nowrap shrink-0 ${getSeverityColor()}`}>{intensity}</p>
                 </div>
                 <p className="mt-1 sm:text-sm text-xs text-gray-600">{date}</p>
                 <div className="mt-4 flex flex-row justify-between items-center">

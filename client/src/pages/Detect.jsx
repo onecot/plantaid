@@ -361,13 +361,15 @@ export default function Detect() {
                     {uploadedImage && isProcessing && (
                         <div className="mt-6 sm:mt-8 grid md:grid-cols-2 gap-4 sm:gap-8">
                             {/* Image preview */}
-                            <div className="bg-white rounded-xl p-6 border border-gray-200">
+                            <div className="bg-white rounded-xl p-6 border border-gray-200 min-w-0">
                                 <h2 className="text-lg font-medium mb-4">Uploaded Image</h2>
-                                <img
-                                    src={imagePreview}
-                                    alt="Uploaded plant"
-                                    className="w-full rounded-lg object-contain max-h-96"
-                                />
+                                <div className="w-full aspect-square sm:aspect-auto sm:max-h-96 overflow-hidden rounded-lg bg-gray-100">
+                                    <img
+                                        src={imagePreview}
+                                        alt="Uploaded plant"
+                                        className="w-full h-full object-cover"
+                                    />
+                                </div>
                                 <p className="mt-4 text-sm text-gray-600 truncate" title={uploadedImage.name}>{uploadedImage.name}</p>
                             </div>
 
@@ -386,13 +388,15 @@ export default function Detect() {
                     {uploadedImage && !isProcessing && result && (
                         <div className="mt-6 sm:mt-8 grid md:grid-cols-2 gap-4 sm:gap-8">
                             {/* Image preview */}
-                            <div className="bg-white rounded-xl p-6 border border-gray-200">
+                            <div className="bg-white rounded-xl p-6 border border-gray-200 min-w-0">
                                 <h2 className="text-lg font-medium mb-4">Uploaded Image</h2>
-                                <img
-                                    src={imagePreview}
-                                    alt="Uploaded plant"
-                                    className="w-full rounded-lg object-contain max-h-96"
-                                />
+                                <div className="w-full aspect-square sm:aspect-auto sm:max-h-96 overflow-hidden rounded-lg bg-gray-100">
+                                    <img
+                                        src={imagePreview}
+                                        alt="Uploaded plant"
+                                        className="w-full h-full object-cover"
+                                    />
+                                </div>
                                 <p className="mt-4 text-sm text-gray-600 truncate" title={uploadedImage.name}>{uploadedImage.name}</p>
                                 <button
                                     onClick={handleNewDetection}

@@ -46,7 +46,7 @@ export default function Toast({ message, type = 'info', onClose, duration = 4000
     }, [duration, onClose])
 
     return (
-        <div className={`fixed top-24 right-4 z-50 max-w-sm w-full animate-slide-in`}>
+        <div className={`fixed sm:top-24 sm:right-4 sm:left-auto bottom-4 left-4 right-4 sm:bottom-auto z-50 sm:max-w-sm sm:w-full animate-slide-in`}>
             <div className={`${config.bgColor} ${config.borderColor} border rounded-lg shadow-lg p-4 flex items-start gap-3`}>
                 <Icon size={20} className={`${config.iconColor} flex-shrink-0 mt-0.5`} />
                 <p className={`${config.textColor} text-sm flex-1`}>{message}</p>

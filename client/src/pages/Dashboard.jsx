@@ -202,10 +202,10 @@ export default function Dashboard() {
     const historyTabsElements = historyTabs.map((historyTab, index) => (
         <li
             key={index}
-            className={`cursor-pointer px-2 py-1 rounded-full transition ${historyTab.on ? "bg-white hover:bg-white/80" : "hover:bg-gray-500/10"} ${historyTab.on ? "" : "text-gray-600 hover:text-gray-800"}`}
+            className={`cursor-pointer px-3 py-1.5 rounded-full transition whitespace-nowrap text-xs sm:text-sm ${historyTab.on ? "bg-white hover:bg-white/80" : "hover:bg-gray-500/10"} ${historyTab.on ? "" : "text-gray-600 hover:text-gray-800"}`}
             onClick={() => chooseTab(historyTab.tabName)}
         >
-            {historyTab.tabName} ({filterCounts[historyTab.filter]})
+            {historyTab.tabName} <span className="hidden sm:inline">({filterCounts[historyTab.filter]})</span><span className="sm:hidden">({filterCounts[historyTab.filter]})</span>
         </li>
     ))
 
@@ -225,7 +225,7 @@ export default function Dashboard() {
 
                     {/* Overview */}
                     <div className="mb-8">
-                        <h1 className="text-4xl font-medium">Dashboard</h1>
+                        <h1 className="text-2xl sm:text-4xl font-medium">Dashboard</h1>
                         <p className="mt-2 text-gray-600">Welcome back! Here's your plant health overview.</p>
                         <div className="mt-8 grid lg:grid-cols-4 grid-cols-2 gap-4">
                             <OverviewCard
@@ -272,7 +272,7 @@ export default function Dashboard() {
                     {/* History */}
                     <div className="my-8 flex flex-col">
                         {/* Filters */}
-                        <ul className="rounded-full bg-gray-200 w-fit flex flex-row p-1 text-sm font-medium gap-1">
+                        <ul className="rounded-full bg-gray-200 w-full sm:w-fit flex flex-row p-1 font-medium gap-1 overflow-x-auto scrollbar-hide">
                             {historyTabsElements}
                         </ul>
 

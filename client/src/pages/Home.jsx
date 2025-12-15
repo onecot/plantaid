@@ -15,7 +15,7 @@ export default function Home() {
                     <section className="xl:w-6xl lg:w-4xl lg:px-0 md:w-full md:px-16 px-4 mx-auto flex flex-row items-center justify-between lg:gap-16 gap-8 py-16">
                         <div className="md:w-1/2">
                             <div className="mb-6 inline-flex text-s gap-1 items-center bg-green-100 px-4 py-2 text-sm text-green-700 rounded-full"><Sparkles className="p-1" />AI-Powered Detection</div>
-                            <h1 className="mb-6 text-6xl md:text-4xl lg:text-6xl">Detect Plant Diseases <span className="text-green-600">Instantly</span></h1>
+                            <h1 className="mb-6 text-3xl sm:text-4xl lg:text-6xl">Detect Plant Diseases <span className="text-green-600">Instantly</span></h1>
                             <p className="mb-6 text-gray-600">Upload a photo of your plant and get instant AI-powered diagnosis. Identify diseases early and save your crops with our advanced detection system.</p>
                             <div className="mb-6 flex flex-row text-sm font-medium items-center gap-4 md:justify-start justify-center">
                                 <Button variant="primary" icon={Upload} link="/login">
@@ -27,15 +27,15 @@ export default function Home() {
                             </div>
                             <div className="flex flex-row md:items-start md:gap-10 gap-20 leading-none text-gray-600 items-center md:justify-start justify-center">
                                 <div className="max-w-20">
-                                    <div className="text-3xl text-green-600">50+</div>
+                                    <div className="text-2xl sm:text-3xl text-green-600">50+</div>
                                     <span className="text-sm">Diseases Detected</span>
                                 </div>
                                 <div className="max-w-20">
-                                    <div className="text-3xl text-green-600">95%</div>
+                                    <div className="text-2xl sm:text-3xl text-green-600">95%</div>
                                     <span className="text-sm">Accuracy Rate</span>
                                 </div>
                                 <div className="max-w-20">
-                                    <div className="text-3xl text-green-600">10k+</div>
+                                    <div className="text-2xl sm:text-3xl text-green-600">10k+</div>
                                     <span className="text-sm">Plants Analyzed</span>
                                 </div>
                             </div>

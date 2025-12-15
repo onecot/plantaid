@@ -106,7 +106,7 @@ export default function UploadImageModal({ isOpen, onClose, onUpload }) {
             >
                 {/* Header */}
                 <div className="flex items-center justify-between p-6 border-b border-gray-200">
-                    <h2 className="text-lg font-semibold text-gray-800">Upload Image for Detection</h2>
+                    <h2 className="text-base sm:text-lg font-semibold text-gray-800">Upload Image for Detection</h2>
                     <button onClick={handleClose} className="text-gray-400 hover:text-gray-600 transition cursor-pointer">
                         <X size={20} />
                     </button>
@@ -121,7 +121,7 @@ export default function UploadImageModal({ isOpen, onClose, onUpload }) {
                         onDragOver={handleDrag}
                         onDrop={handleDrop}
                         onClick={openFileDialog}
-                        className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors ${dragActive
+                        className={`border-2 border-dashed rounded-lg p-6 sm:p-8 text-center cursor-pointer transition-colors ${dragActive
                             ? 'border-green-500 bg-green-50'
                             : 'border-gray-300 hover:border-green-400 hover:bg-gray-50'
                             }`}
@@ -138,7 +138,7 @@ export default function UploadImageModal({ isOpen, onClose, onUpload }) {
                             </div>
                         ) : (
                             <div className="space-y-4">
-                                <Upload size={48} className="mx-auto text-gray-400" />
+                                <Upload size={40} className="mx-auto text-gray-400" />
                                 <div>
                                     <p className="text-gray-700 font-medium">
                                         Click to browse or drag and drop
