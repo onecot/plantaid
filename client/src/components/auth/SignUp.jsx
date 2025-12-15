@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Leaf, User, Mail, Lock, Loader2 } from "lucide-react"
 import { Link } from "react-router"
 import { useAuth } from '../../contexts/AuthContext'
+import { API_BASE } from '../../utils/api'
 
 export default function SignUp() {
     const [error, setError] = useState('')
@@ -26,8 +27,7 @@ export default function SignUp() {
         setLoading(true)
 
         try {
-            const authApiUrl = import.meta.env.DEV ? 'http://localhost:3000' : 'https://plant-aid-server-peach.vercel.app'
-            const res = await fetch(`${authApiUrl}/api/auth/signup`, {
+            const res = await fetch(`${API_BASE}/api/auth/signup`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email, password, name })

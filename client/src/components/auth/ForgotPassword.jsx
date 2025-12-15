@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Leaf, Mail, ArrowLeft, CheckCircle, Loader2 } from "lucide-react"
 import { Link } from "react-router"
+import { API_BASE } from '../../utils/api'
 
 export default function ForgotPassword() {
     const [error, setError] = useState('')
@@ -15,8 +16,7 @@ export default function ForgotPassword() {
         setError('')
 
         try {
-            const authApiUrl = import.meta.env.DEV ? 'http://localhost:3000' : 'https://plant-aid-server-peach.vercel.app'
-            const res = await fetch(`${authApiUrl}/api/auth/forgot-password`, {
+            const res = await fetch(`${API_BASE}/api/auth/forgot-password`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email })

@@ -8,10 +8,7 @@ import Toast, { useToast } from "../common/Toast";
 import { DeleteHistoryModal } from "./DeleteHistoryModal";
 import { DeleteAccountModal } from "./DeleteAccountModal";
 import { useAuth } from "../../contexts/AuthContext";
-
-const API_BASE = import.meta.env.DEV
-    ? 'http://localhost:3000'
-    : 'https://plant-aid-server-peach.vercel.app';
+import { API_BASE } from "../../utils/api";
 
 export function ProfileSettings() {
     const { user, logout, updateUser } = useAuth();

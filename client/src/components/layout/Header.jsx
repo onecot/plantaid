@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from "react-router-dom"
 import { useState, useEffect, useRef } from "react"
 import { createPortal } from "react-dom"
 import { useAuth } from '../../contexts/AuthContext'
+import { API_BASE } from '../../utils/api'
 
 export default function Header() {
     const [isLog, setIsLog] = useState(false)
@@ -79,8 +80,7 @@ export default function Header() {
 
     async function confirmLogout() {
         try {
-            const authApiUrl = import.meta.env.DEV ? 'http://localhost:3000' : 'https://plant-aid-server-peach.vercel.app'
-            await fetch(`${authApiUrl}/api/auth/logout`, { method: 'POST' })
+            await fetch(`${API_BASE}/api/auth/logout`, { method: 'POST' })
 
             logout()
         } catch (e) {
