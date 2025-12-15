@@ -43,7 +43,7 @@ export default function Contact() {
                             <MessageSquare size={16} />
                             Get in Touch
                         </div>
-                        <h1 className="mb-6 text-5xl font-medium">Contact <span className="text-green-600">Us</span></h1>
+                        <h1 className="mb-6 text-3xl sm:text-5xl font-medium">Contact <span className="text-green-600">Us</span></h1>
                         <p className="mb-8 text-lg text-gray-600 max-w-2xl mx-auto">
                             Have questions about PlantAid? We're here to help. Reach out to our team and we'll get back to you as soon as possible.
                         </p>
@@ -55,7 +55,7 @@ export default function Contact() {
                     <div className="grid md:grid-cols-2 gap-12">
                         {/* Contact Form */}
                         <div className="bg-white rounded-xl shadow-lg p-8">
-                            <h2 className="text-2xl font-medium mb-6">Send us a message</h2>
+                            <h2 className="text-xl sm:text-2xl font-medium mb-6">Send us a message</h2>
 
                             {submitted ? (
                                 <div className="text-center py-12">
@@ -145,7 +145,7 @@ export default function Contact() {
                         {/* Contact Info */}
                         <div className="space-y-8">
                             <div>
-                                <h2 className="text-2xl font-medium mb-6">Contact Information</h2>
+                                <h2 className="text-xl sm:text-2xl font-medium mb-6">Contact Information</h2>
                                 <p className="text-gray-600 mb-8">Feel free to reach out through any of the following channels. We're always happy to hear from you!</p>
                             </div>
 

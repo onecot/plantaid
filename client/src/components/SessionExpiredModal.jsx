@@ -33,8 +33,8 @@ export default function SessionExpiredModal() {
         <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50 p-4">
             <div className="bg-white rounded-xl p-6 max-w-md w-full shadow-xl">
                 <div className="flex items-center gap-3 mb-4">
-                    <AlertTriangle className="text-amber-600" size={24} />
-                    <h2 className="text-lg font-semibold">Session Expired</h2>
+                    <AlertTriangle className="text-amber-600" size={20} />
+                    <h2 className="text-base sm:text-lg font-semibold">Session Expired</h2>
                 </div>
                 <p className="text-sm text-gray-600 mb-6">
                     Your session has expired for security reasons. Please log in again to continue using PlantAid.

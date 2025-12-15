@@ -195,7 +195,7 @@ export default function ViewDiagnosisModal({ isOpen, onClose, diagnosis, onRemov
                             <div className="p-2 bg-green-100 rounded-lg">
                                 <Leaf size={20} className="text-green-600" />
                             </div>
-                            <h2 className="text-lg font-semibold text-gray-800">Diagnosis Details</h2>
+                            <h2 className="text-base sm:text-lg font-semibold text-gray-800">Diagnosis Details</h2>
                             {hasChanges && (
                                 <span className="px-2 py-0.5 bg-yellow-100 text-yellow-700 text-xs font-medium rounded-full">
                                     Unsaved
@@ -212,13 +212,13 @@ export default function ViewDiagnosisModal({ isOpen, onClose, diagnosis, onRemov
 
                     {/* Content */}
                     <div className="p-6 overflow-y-auto flex-1">
-                        <div className="grid md:grid-cols-2 gap-6">
+                        <div className="grid sm:grid-cols-2 gap-4 sm:gap-6">
                             {/* Image Section */}
                             <div>
                                 <img
                                     src={diagnosis.image_url}
                                     alt="Plant scan"
-                                    className="w-full h-64 object-cover rounded-xl border border-gray-200"
+                                    className="w-full h-48 sm:h-64 object-cover rounded-xl border border-gray-200"
                                 />
                             </div>
 
@@ -227,28 +227,28 @@ export default function ViewDiagnosisModal({ isOpen, onClose, diagnosis, onRemov
                                 {/* Status Card - Dynamic based on detection result */}
                                 {!diagnosis.has_leaf ? (
                                     /* Non-leaf case - Gray styling with info message */
-                                    <div className="rounded-lg p-4 bg-gray-100 border-l-4 border-gray-400">
-                                        <div className="flex items-center gap-2 mb-2">
-                                            <AlertCircle size={20} className="text-gray-500" />
-                                            <h3 className="text-xl font-bold text-gray-700">No Leaf Detected</h3>
+                                    <div className="rounded-lg p-3 sm:p-4 bg-gray-100 border-l-4 border-gray-400">
+                                        <div className="flex items-center gap-2 mb-1 sm:mb-2">
+                                            <AlertCircle size={16} className="text-gray-500" />
+                                            <h3 className="text-sm sm:text-xl font-bold text-gray-700">No Leaf Detected</h3>
                                         </div>
-                                        <p className="text-sm text-gray-600">
+                                        <p className="text-xs sm:text-sm text-gray-600">
                                             The uploaded image does not appear to contain a plant leaf.
                                         </p>
                                     </div>
                                 ) : (
                                     /* Disease/Healthy case */
-                                    <div className={`rounded-lg p-4 ${diagnosis.disease === 'Healthy' || diagnosis.disease === 'None'
+                                    <div className={`rounded-lg p-3 sm:p-4 ${diagnosis.disease === 'Healthy' || diagnosis.disease === 'None'
                                         ? 'bg-emerald-50 border-l-4 border-emerald-500'
                                         : 'bg-amber-50 border-l-4 border-amber-500'
                                         }`}>
-                                        <h3 className={`text-xl font-bold ${diagnosis.disease === 'Healthy' || diagnosis.disease === 'None'
+                                        <h3 className={`text-sm sm:text-xl font-bold ${diagnosis.disease === 'Healthy' || diagnosis.disease === 'None'
                                             ? 'text-emerald-800'
                                             : 'text-gray-900'
                                             }`}>
                                             {diagnosis.disease || 'No Disease'}
                                         </h3>
-                                        <div className="flex items-center gap-2 mt-2">
+                                        <div className="flex items-center gap-2 mt-1 sm:mt-2">
                                             <span className={`px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wide ${getSeverityColor()}`}>
                                                 {diagnosis.severity || 'N/A'}
                                             </span>
@@ -279,11 +279,10 @@ export default function ViewDiagnosisModal({ isOpen, onClose, diagnosis, onRemov
 
                                 {/* Scan Date */}
                                 <div>
-                                    <p className="text-sm text-gray-500 mb-1">Scanned On</p>
-                                    <p className="text-gray-700 font-medium">
+                                    <p className="text-xs sm:text-sm text-gray-500 mb-1">Scanned On</p>
+                                    <p className="text-xs sm:text-sm text-gray-700 font-medium">
                                         {new Date(diagnosis.created_at).toLocaleString('en-US', {
-                                            weekday: 'long',
-                                            month: 'long',
+                                            month: 'short',
                                             day: 'numeric',
                                             year: 'numeric',
                                             hour: '2-digit',
@@ -332,10 +331,10 @@ export default function ViewDiagnosisModal({ isOpen, onClose, diagnosis, onRemov
 
                                         {/* Section Header with Icon */}
                                         <div className="flex items-center gap-2 mb-3">
-                                            {activeInfoTab === 'symptoms' && <Eye size={20} className="text-amber-600" />}
-                                            {activeInfoTab === 'treatment' && <Stethoscope size={20} className="text-sky-600" />}
-                                            {activeInfoTab === 'prevention' && <ShieldCheck size={20} className="text-emerald-600" />}
-                                            <h4 className="text-lg font-semibold text-gray-800">
+                                            {activeInfoTab === 'symptoms' && <Eye size={16} className="text-amber-600" />}
+                                            {activeInfoTab === 'treatment' && <Stethoscope size={16} className="text-sky-600" />}
+                                            {activeInfoTab === 'prevention' && <ShieldCheck size={16} className="text-emerald-600" />}
+                                            <h4 className="text-sm sm:text-lg font-semibold text-gray-800">
                                                 {activeInfoTab === 'symptoms' && 'Identified Symptoms'}
                                                 {activeInfoTab === 'treatment' && 'Recommended Treatment'}
                                                 {activeInfoTab === 'prevention' && 'Prevention Tips'}
@@ -349,9 +348,9 @@ export default function ViewDiagnosisModal({ isOpen, onClose, diagnosis, onRemov
                                 {/* Tab Content - Numbered circles */}
                                 <ul className="space-y-3">
                                     {getTabContent().map((item, index) => (
-                                        <li key={index} className="flex items-start gap-3">
-                                            <span className="flex-shrink-0 w-6 h-6 bg-green-600 text-white text-sm font-medium rounded-full flex items-center justify-center">{index + 1}</span>
-                                            <span className="text-gray-700">{item}</span>
+                                        <li key={index} className="flex items-start gap-2 sm:gap-3">
+                                            <span className="flex-shrink-0 w-5 h-5 sm:w-6 sm:h-6 bg-green-600 text-white text-xs sm:text-sm font-medium rounded-full flex items-center justify-center">{index + 1}</span>
+                                            <span className="text-sm sm:text-base text-gray-700">{item}</span>
                                         </li>
                                     ))}
                                 </ul>
@@ -359,44 +358,48 @@ export default function ViewDiagnosisModal({ isOpen, onClose, diagnosis, onRemov
                         )}
 
                         {/* Notes Section */}
-                        <div className="mt-6 pt-6 border-t border-gray-200">
-                            <h3 className="text-lg font-semibold text-gray-800 mb-3">Personal Notes</h3>
+                        <div className="mt-4 sm:mt-6 pt-4 sm:pt-6 border-t border-gray-200">
+                            <h3 className="text-sm sm:text-lg font-semibold text-gray-800 mb-2 sm:mb-3">Personal Notes</h3>
                             <textarea
                                 value={note}
                                 onChange={(e) => setNote(e.target.value)}
                                 placeholder="Add your own notes about this diagnosis..."
-                                className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent resize-none"
-                                rows={4}
+                                className="w-full p-2 sm:p-3 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent resize-none"
+                                rows={3}
                             />
                         </div>
                     </div>
 
                     {/* Footer */}
-                    <div className="flex justify-between p-6 border-t border-gray-200">
+                    <div className="flex flex-row justify-between gap-2 p-4 sm:p-6 border-t border-gray-200">
                         <div className="flex gap-2">
                             {onRemove && (
-                                <Button
-                                    variant="danger"
-                                    icon={Trash2}
+                                <button
                                     onClick={() => { onRemove(diagnosis); onClose(); }}
+                                    className="inline-flex items-center justify-center gap-1 sm:gap-2 px-2 sm:px-4 py-1.5 sm:py-2.5 rounded-lg font-medium transition-all cursor-pointer bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm"
                                 >
-                                    Remove
-                                </Button>
+                                    <Trash2 size={14} className="sm:w-4 sm:h-4" />
+                                    <span className="hidden sm:inline">Remove</span>
+                                </button>
                             )}
                         </div>
                         <div className="flex gap-2">
-                            <Button
-                                variant="primary"
-                                icon={Save}
-                                loading={isSaving}
-                                disabled={!hasChanges}
+                            <button
                                 onClick={handleSave}
+                                disabled={!hasChanges || isSaving}
+                                className={`inline-flex items-center justify-center gap-1 sm:gap-2 px-2 sm:px-4 py-1.5 sm:py-2.5 rounded-lg font-medium transition-all cursor-pointer text-xs sm:text-sm ${!hasChanges ? 'bg-gray-300 text-gray-500 cursor-not-allowed' : 'bg-green-600 hover:bg-green-700 text-white'
+                                    }`}
                             >
-                                {isSaving ? 'Saving...' : 'Save'}
-                            </Button>
-                            <Button variant="secondary" onClick={handleClose}>
-                                Close
-                            </Button>
+                                <Save size={14} className="sm:w-4 sm:h-4" />
+                                <span className="hidden sm:inline">{isSaving ? 'Saving...' : 'Save'}</span>
+                            </button>
+                            <button
+                                onClick={handleClose}
+                                className="inline-flex items-center justify-center gap-1 sm:gap-2 px-2 sm:px-4 py-1.5 sm:py-2.5 rounded-lg font-medium transition-all cursor-pointer bg-gray-200 hover:bg-gray-300 text-gray-800 text-xs sm:text-sm"
+                            >
+                                <X size={14} className="sm:hidden" />
+                                <span className="hidden sm:inline">Close</span>
+                            </button>
                         </div>
                     </div>
                 </div>

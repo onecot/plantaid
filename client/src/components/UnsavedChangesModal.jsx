@@ -35,7 +35,7 @@ export default function UnsavedChangesModal({ isOpen, onDiscard, onCancel, onSav
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-lg font-semibold text-gray-800">Unsaved Changes</h2>
+                    <h2 className="text-base sm:text-lg font-semibold text-gray-800">Unsaved Changes</h2>
                     <button
                         onClick={onCancel}
                         className="p-1 text-gray-400 hover:text-gray-600 transition cursor-pointer"
