@@ -26,7 +26,7 @@ export default function DetectionCard({ name, intensity, date, image, percent, d
 
     return (
         <div
-            className="relative overflow-hidden border border-gray-200 rounded-xl bg-white hover:shadow-xl transition-all flex sm:flex-col flex-row cursor-pointer"
+            className="relative overflow-hidden border border-gray-200 rounded-xl bg-white hover:shadow-xl transition-all flex sm:flex-col flex-row cursor-pointer h-full"
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
             onClick={handleViewClick}
@@ -52,14 +52,14 @@ export default function DetectionCard({ name, intensity, date, image, percent, d
                 </button>
             </div>
 
-            <img className="sm:h-40 sm:w-full w-28 self-stretch object-cover sm:border-b sm:border-r-0 border-r border-gray-200" src={image} alt="plant" />
-            <div className="p-4 grow"> { /* Detection information */}
+            <img className="sm:h-40 sm:w-full w-28 shrink-0 object-cover sm:border-b sm:border-r-0 border-r border-gray-200" src={image} alt="plant" />
+            <div className="p-4 grow flex flex-col"> { /* Detection information */}
                 <div className="flex flex-row justify-between items-start gap-2 font-medium">
-                    <p className="sm:text-lg text-sm line-clamp-2 flex-1 min-w-0">{name}</p>
+                    <p className="sm:text-lg text-sm line-clamp-2 flex-1 min-w-0 sm:min-h-[3.5rem] min-h-[2.5rem]">{name}</p>
                     <p className={`px-2 py-1 rounded-md text-xs whitespace-nowrap shrink-0 ${getSeverityColor()}`}>{intensity}</p>
                 </div>
                 <p className="mt-1 sm:text-sm text-xs text-gray-600">{date}</p>
-                <div className="mt-4 flex flex-row justify-between items-center">
+                <div className="mt-auto pt-4 flex flex-row justify-between items-center">
                     <p className="text-sm text-gray-600">Confidence</p>
                     <p className="font-medium">{percent}</p>
                 </div>
