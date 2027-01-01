@@ -9,6 +9,8 @@ Web app for identifying plant diseases from leaf photos and suggesting treatment
 
 > **Status:** Live demo retired after the course. See screenshots below or run locally with Docker.
 
+[Screenshots](#screenshots) · [Features](#features) · [Tech Stack](#tech-stack) · [Getting Started](#getting-started) · [Project Structure](#project-structure) · [Course & Team](#course--team)
+
 ## Screenshots
 
 | Dashboard | Detection Results |
