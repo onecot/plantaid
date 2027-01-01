@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { X, Leaf, AlertTriangle, CheckCircle, Trash2, Save, AlertCircle, Eye, Stethoscope, ShieldCheck } from 'lucide-react'
 import UnsavedChangesModal from './UnsavedChangesModal'
 import Button from './common/Button'
-import { API_BASE } from '../utils/api'
+import { apiFetch } from '../utils/api'
 
 export default function ViewDiagnosisModal({ isOpen, onClose, diagnosis, onRemove, onUpdate, showToast }) {
     const [activeInfoTab, setActiveInfoTab] = useState('symptoms')
@@ -45,6 +45,14 @@ export default function ViewDiagnosisModal({ isOpen, onClose, diagnosis, onRemov
         }
     }, [isOpen, hasChanges])
 
+    const handleClose = useCallback(() => {
+        if (hasChanges) {
+            setShowUnsavedModal(true)
+        } else {
+            onClose()
+        }
+    }, [hasChanges, onClose])
+
     // Handle Escape key to close modal
     useEffect(() => {
         function handleKeyDown(e) {
@@ -60,27 +68,14 @@ export default function ViewDiagnosisModal({ isOpen, onClose, diagnosis, onRemov
         return () => {
             document.removeEventListener('keydown', handleKeyDown)
         }
-    }, [isOpen, hasChanges])
+    }, [isOpen, handleClose])
 
     async function handleSave() {
         if (!diagnosis || !hasChanges) return
 
         setIsSaving(true)
         try {
-            const user = JSON.parse(localStorage.getItem('user'))
-            if (!user?.id) {
-                showToast?.('Please log in to save changes', 'warning')
-                return
-            }
-
-            const response = await fetch(`${API_BASE}/api/diagnoses/${diagnosis.id}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    userId: user.id,
-                    note: note,
-                }),
-            })
+            const response = await apiFetch(`/api/diagnoses/${diagnosis.id}`, { method: 'PUT', body: { note } })
 
             const data = await response.json()
 
@@ -97,14 +92,6 @@ export default function ViewDiagnosisModal({ isOpen, onClose, diagnosis, onRemov
             showToast?.('Failed to save changes. Please try again.', 'error')
         } finally {
             setIsSaving(false)
-        }
-    }
-
-    function handleClose() {
-        if (hasChanges) {
-            setShowUnsavedModal(true)
-        } else {
-            onClose()
         }
     }
 
@@ -140,25 +127,6 @@ export default function ViewDiagnosisModal({ isOpen, onClose, diagnosis, onRemov
         if (diagnosis.severity === 'High') return 'bg-red-100 text-red-700'
         return 'bg-gray-100 text-gray-600'
     }
-
-    // Determine status icon and color
-    const getStatusInfo = () => {
-        const disease = diagnosis.disease
-        if (!diagnosis.has_leaf || disease === 'None' || disease === 'Healthy') {
-            return {
-                icon: <CheckCircle size={20} />,
-                label: 'Healthy',
-                color: 'text-green-600 bg-green-50'
-            }
-        }
-        return {
-            icon: <AlertTriangle size={20} />,
-            label: 'Disease Detected',
-            color: 'text-red-600 bg-red-50'
-        }
-    }
-
-    const statusInfo = getStatusInfo()
 
     // Get current tab content
     const getTabContent = () => {

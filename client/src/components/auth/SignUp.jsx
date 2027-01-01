@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Leaf, User, Mail, Lock, Loader2 } from "lucide-react"
 import { Link } from "react-router"
-import { useAuth } from '../../contexts/AuthContext'
-import { API_BASE } from '../../utils/api'
+import { useAuth } from '../../contexts/useAuth'
+import { apiFetch, getErrorMessage } from '../../utils/api'
 
 export default function SignUp() {
     const [error, setError] = useState('')
@@ -27,19 +27,15 @@ export default function SignUp() {
         setLoading(true)
 
         try {
-            const res = await fetch(`${API_BASE}/api/auth/signup`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, password, name })
-            })
+            const res = await apiFetch('/api/auth/signup', { method: 'POST', body: { email, password, name } })
 
             let data = null
             try {
                 data = await res.json()
-            } catch (jsonErr) {
+            } catch {
                 throw new Error('Unable to connect to server. Please check your internet connection')
             }
-            if (!res.ok || !data.user || !data.session) throw new Error(data?.error || 'Unable to create account. Please try again')
+            if (!res.ok || !data.user || !data.session) throw new Error(getErrorMessage(data, 'Unable to create account. Please try again'))
 
             // Use AuthContext login to update global state
             login(data.user, data.session)

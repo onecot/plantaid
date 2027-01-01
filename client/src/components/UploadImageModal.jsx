@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useCallback } from 'react'
 import { X, Upload, Image as ImageIcon } from 'lucide-react'
 import Button from './common/Button'
 
@@ -8,6 +8,14 @@ export default function UploadImageModal({ isOpen, onClose, onUpload }) {
     const [preview, setPreview] = useState(null)
     const [error, setError] = useState(null)
     const fileInputRef = useRef(null)
+
+    const handleClose = useCallback(() => {
+        setSelectedImage(null)
+        setPreview(null)
+        setDragActive(false)
+        setError(null)
+        onClose()
+    }, [onClose])
 
     // Handle Escape key to close modal
     useEffect(() => {
@@ -24,7 +32,7 @@ export default function UploadImageModal({ isOpen, onClose, onUpload }) {
         return () => {
             document.removeEventListener('keydown', handleKeyDown)
         }
-    }, [isOpen])
+    }, [isOpen, handleClose])
 
     function handleDrag(e) {
         e.preventDefault()
@@ -79,14 +87,6 @@ export default function UploadImageModal({ isOpen, onClose, onUpload }) {
             onUpload(selectedImage)
             handleClose()
         }
-    }
-
-    function handleClose() {
-        setSelectedImage(null)
-        setPreview(null)
-        setDragActive(false)
-        setError(null)
-        onClose()
     }
 
     function openFileDialog() {

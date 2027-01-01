@@ -61,11 +61,8 @@ const Diagnosis = {
             .eq('user_id', userId)
             .order('created_at', { ascending: false })
 
-        // Apply filters
-        if (filter === 'diseased') {
-            query = query.eq('has_leaf', true).neq('disease', 'None')
-        } else if (filter === 'healthy') {
-            query = query.or('has_leaf.eq.false,disease.eq.None')
+        if (['diseased', 'healthy', 'no_leaf'].includes(filter)) {
+            query = query.eq('type', filter)
         }
 
         return await query

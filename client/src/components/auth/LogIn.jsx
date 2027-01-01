@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Leaf, Mail, Lock, Loader2 } from "lucide-react"
 import { Link } from "react-router"
-import { useAuth } from '../../contexts/AuthContext'
-import { API_BASE } from '../../utils/api'
+import { useAuth } from '../../contexts/useAuth'
+import { apiFetch, getErrorMessage } from '../../utils/api'
 
 export default function LogIn() {
     const [error, setError] = useState('')
@@ -26,19 +26,15 @@ export default function LogIn() {
         setLoading(true)
 
         try {
-            const res = await fetch(`${API_BASE}/api/auth/login`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, password })
-            })
+            const res = await apiFetch('/api/auth/login', { method: 'POST', body: { email, password } })
 
             let data = null
             try {
                 data = await res.json()
-            } catch (jsonErr) {
+            } catch {
                 throw new Error('Unable to connect to server. Please check your internet connection')
             }
-            if (!res.ok || !data || !data.user || !data.session) throw new Error(data?.error || 'Unable to log in. Please check your credentials')
+            if (!res.ok || !data || !data.user || !data.session) throw new Error(getErrorMessage(data, 'Unable to log in. Please check your credentials'))
 
             // Use AuthContext login to update global state
             login(data.user, data.session)

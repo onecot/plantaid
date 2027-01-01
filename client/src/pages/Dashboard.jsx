@@ -5,12 +5,14 @@ import Button from "../components/common/Button"
 import DetectionCard from "../components/dashboard/DetectionCard"
 import UploadImageModal from "../components/UploadImageModal"
 import ViewDiagnosisModal from "../components/ViewDiagnosisModal"
-import Toast, { useToast } from "../components/common/Toast"
+import Toast from "../components/common/Toast"
+import { useToast } from "../components/common/useToast"
 import LoadingSpinner from "../components/common/LoadingSpinner"
 import { Leaf, Worm, BadgePercent, History, Camera, Trash2, X } from "lucide-react"
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
-import { API_BASE } from "../utils/api"
+import { apiFetch } from "../utils/api"
+import { getAverageConfidence, getDiagnosisType } from "../utils/diagnosis"
 
 export default function Dashboard() {
     const navigate = useNavigate()
@@ -19,7 +21,6 @@ export default function Dashboard() {
     const [selectedDiagnosis, setSelectedDiagnosis] = useState(null)
     const [diagnoses, setDiagnoses] = useState([])
     const { toast, showToast, hideToast } = useToast()
-    const [filteredDiagnoses, setFilteredDiagnoses] = useState([])
     const [isLoading, setIsLoading] = useState(true)
     const [deleteModalOpen, setDeleteModalOpen] = useState(false)
     const [diagnosisToDelete, setDiagnosisToDelete] = useState(null)
@@ -51,22 +52,9 @@ export default function Dashboard() {
         fetchDiagnoses()
     }, [])
 
-    // Filter diagnoses when tab changes
-    useEffect(() => {
-        const activeTab = historyTabs.find(tab => tab.on)
-        filterDiagnoses(activeTab?.filter || 'all')
-    }, [diagnoses, historyTabs])
-
     async function fetchDiagnoses() {
         try {
-            const user = JSON.parse(localStorage.getItem('user'))
-
-            if (!user?.id) {
-                setIsLoading(false)
-                return
-            }
-
-            const response = await fetch(`${API_BASE}/api/diagnoses/${user.id}`)
+            const response = await apiFetch('/api/diagnoses')
             const data = await response.json()
 
             if (data.success) {
@@ -77,26 +65,6 @@ export default function Dashboard() {
         } finally {
             setIsLoading(false)
         }
-    }
-
-    function filterDiagnoses(filter) {
-        if (filter === 'all') {
-            setFilteredDiagnoses(diagnoses)
-        } else {
-            // Filter by type field (with fallback for existing data without type)
-            const filtered = diagnoses.filter(d => {
-                const type = d.type || computeType(d)
-                return type === filter
-            })
-            setFilteredDiagnoses(filtered)
-        }
-    }
-
-    // Compute type from diagnosis data (for backward compatibility)
-    function computeType(d) {
-        if (!d.has_leaf) return 'no_leaf'
-        if (!d.disease || d.disease === 'None' || d.disease === 'Healthy') return 'healthy'
-        return 'diseased'
     }
 
     function chooseTab(tabName) {
@@ -135,15 +103,7 @@ export default function Dashboard() {
         if (!diagnosisToDelete) return
 
         try {
-            const user = JSON.parse(localStorage.getItem('user'))
-
-            const response = await fetch(`${API_BASE}/api/diagnoses/${diagnosisToDelete.id}`, {
-                method: 'DELETE',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ userId: user?.id }),
-            })
+            const response = await apiFetch(`/api/diagnoses/${diagnosisToDelete.id}`, { method: 'DELETE' })
 
             const data = await response.json()
 
@@ -185,11 +145,18 @@ export default function Dashboard() {
         }
     }, [deleteModalOpen])
 
-    // Calculate stats using type (with fallback)
+    // Show only the scans that match the active tab
+    const activeFilter = historyTabs.find(tab => tab.on)?.filter || 'all'
+    const filteredDiagnoses = activeFilter === 'all'
+        ? diagnoses
+        : diagnoses.filter(d => getDiagnosisType(d) === activeFilter)
+
+    // Calculate stats
+    const countType = type => diagnoses.filter(d => getDiagnosisType(d) === type).length
     const totalScans = diagnoses.length
-    const healthyPlants = diagnoses.filter(d => (d.type || computeType(d)) === 'healthy').length
-    const diseasedPlants = diagnoses.filter(d => (d.type || computeType(d)) === 'diseased').length
-    const noLeafScans = diagnoses.filter(d => (d.type || computeType(d)) === 'no_leaf').length
+    const healthyPlants = countType('healthy')
+    const diseasedPlants = countType('diseased')
+    const noLeafScans = countType('no_leaf')
 
     // Map filter to count for tab labels
     const filterCounts = {
@@ -209,13 +176,7 @@ export default function Dashboard() {
         </li>
     ))
 
-    // Calculate average confidence, excluding null/NaN values
-    const validConfidences = diagnoses
-        .map(d => parseFloat(d.confidence))
-        .filter(conf => !isNaN(conf) && conf !== null)
-    const avgConfidence = validConfidences.length > 0
-        ? Math.round(validConfidences.reduce((sum, conf) => sum + conf, 0) / validConfidences.length) + '%'
-        : '0%'
+    const avgConfidence = getAverageConfidence(diagnoses)
 
     return (
         <>

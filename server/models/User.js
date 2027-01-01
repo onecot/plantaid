@@ -1,4 +1,4 @@
-import { supabase, supabaseAdmin } from '../config/supabase.js'
+import { createUserClient, supabaseAdmin } from '../config/supabase.js'
 
 /**
  * User Model - handles all authentication-related database operations
@@ -8,14 +8,14 @@ const User = {
      * Sign in with email and password
      */
     async signIn(email, password) {
-        return await supabase.auth.signInWithPassword({ email, password })
+        return await createUserClient().auth.signInWithPassword({ email, password })
     },
 
     /**
      * Create a new user account
      */
     async signUp(email, password, name) {
-        return await supabase.auth.signUp({
+        return await createUserClient().auth.signUp({
             email,
             password,
             options: {
@@ -28,36 +28,33 @@ const User = {
     },
 
     /**
-     * Sign out the current user
+     * Find the user that an access token belongs to
      */
-    async signOut() {
-        return await supabase.auth.signOut()
+    async findByToken(accessToken) {
+        return await supabaseAdmin.auth.getUser(accessToken)
+    },
+
+    /**
+     * End the session that an access token belongs to
+     */
+    async signOut(accessToken) {
+        return await supabaseAdmin.auth.admin.signOut(accessToken, 'local')
     },
 
     /**
      * Send password reset email
      */
     async resetPasswordForEmail(email, redirectUrl) {
-        return await supabase.auth.resetPasswordForEmail(email, {
+        return await createUserClient().auth.resetPasswordForEmail(email, {
             redirectTo: redirectUrl,
         })
     },
 
     /**
-     * Set session using access token
+     * Set a new password (admin operation). Verify the user first.
      */
-    async setSession(accessToken) {
-        return await supabase.auth.setSession({
-            access_token: accessToken,
-            refresh_token: accessToken,
-        })
-    },
-
-    /**
-     * Update user password
-     */
-    async updatePassword(password) {
-        return await supabase.auth.updateUser({ password })
+    async setPassword(userId, password) {
+        return await supabaseAdmin.auth.admin.updateUserById(userId, { password })
     },
 
     /**
@@ -73,8 +70,8 @@ const User = {
      * Change password with verification (requires current password)
      */
     async changePassword(email, currentPassword, newPassword) {
-        // First verify the current password by attempting to sign in
-        const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
+        const client = createUserClient()
+        const { data: signInData, error: signInError } = await client.auth.signInWithPassword({
             email,
             password: currentPassword,
         })
@@ -83,30 +80,8 @@ const User = {
             return { data: null, error: { message: 'Current password is incorrect' } }
         }
 
-        // Set the session from the sign-in
-        await supabase.auth.setSession({
-            access_token: signInData.session.access_token,
-            refresh_token: signInData.session.refresh_token,
-        })
-
-        // Now update the password
-        const { data, error } = await supabase.auth.updateUser({ password: newPassword })
-
-        return { data, error }
-    },
-
-    /**
-     * Find user by email (admin operation)
-     */
-    async findByEmail(email) {
-        const { data: users, error } = await supabaseAdmin.auth.admin.listUsers()
-
-        if (error) {
-            return { exists: false, error }
-        }
-
-        const userExists = users.users.some(user => user.email?.toLowerCase() === email)
-        return { exists: userExists, error: null }
+        // This client is now signed in as the user, so it can update the password
+        return await client.auth.updateUser({ password: newPassword })
     },
 
     /**
@@ -118,4 +93,3 @@ const User = {
 }
 
 export default User
-

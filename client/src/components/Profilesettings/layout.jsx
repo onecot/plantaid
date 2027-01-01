@@ -3,11 +3,12 @@ import { useNavigate } from "react-router-dom";
 import { ProfileInformationSection } from "./InformationSection";
 import { PasswordSection } from "./PasswordSection";
 import { DangerZoneSection } from "./DangerZoneSection";
-import Toast, { useToast } from "../common/Toast";
+import Toast from "../common/Toast";
+import { useToast } from "../common/useToast";
 import { DeleteHistoryModal } from "./DeleteHistoryModal";
 import { DeleteAccountModal } from "./DeleteAccountModal";
-import { useAuth } from "../../contexts/AuthContext";
-import { API_BASE } from "../../utils/api";
+import { useAuth } from "../../contexts/useAuth";
+import { apiFetch, getErrorMessage } from "../../utils/api";
 
 export function ProfileSettings() {
     const { user, logout, updateUser } = useAuth();
@@ -68,13 +69,9 @@ export function ProfileSettings() {
         setErrors({});
 
         try {
-            const response = await fetch(`${API_BASE}/api/auth/profile`, {
+            const response = await apiFetch('/api/auth/profile', {
                 method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    userId: user.id,
-                    displayName: displayName.trim(),
-                }),
+                body: { displayName: displayName.trim() },
             });
 
             const data = await response.json();
@@ -88,7 +85,7 @@ export function ProfileSettings() {
 
                 showToast("Profile updated successfully!", "success");
             } else {
-                showToast(data.error || "Failed to save profile", "error");
+                showToast(getErrorMessage(data, "Failed to save profile"), "error");
             }
         } catch (err) {
             console.error("Save profile error:", err);
@@ -126,14 +123,9 @@ export function ProfileSettings() {
         setErrors({});
 
         try {
-            const response = await fetch(`${API_BASE}/api/auth/change-password`, {
+            const response = await apiFetch('/api/auth/change-password', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    email: user.email,
-                    currentPassword,
-                    newPassword,
-                }),
+                body: { currentPassword, newPassword },
             });
 
             const data = await response.json();
@@ -144,7 +136,7 @@ export function ProfileSettings() {
                 setConfirmPassword("");
                 showToast("Password changed successfully!", "success");
             } else {
-                showToast(data.error || "Failed to change password", "error");
+                showToast(getErrorMessage(data, "Failed to change password"), "error");
             }
         } catch (err) {
             console.error("Change password error:", err);
@@ -157,11 +149,7 @@ export function ProfileSettings() {
     // Handle delete history
     const handleDeleteHistory = async () => {
         try {
-            const response = await fetch(`${API_BASE}/api/auth/history`, {
-                method: 'DELETE',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ userId: user.id }),
-            });
+            const response = await apiFetch('/api/auth/history', { method: 'DELETE' });
 
             const data = await response.json();
 
@@ -169,7 +157,7 @@ export function ProfileSettings() {
                 setShowDeleteHistoryModal(false);
                 showToast("All scan history has been deleted", "success");
             } else {
-                showToast(data.error || "Failed to delete history", "error");
+                showToast(getErrorMessage(data, "Failed to delete history"), "error");
             }
         } catch (err) {
             console.error("Delete history error:", err);
@@ -185,11 +173,7 @@ export function ProfileSettings() {
         }
 
         try {
-            const response = await fetch(`${API_BASE}/api/auth/account`, {
-                method: 'DELETE',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ userId: user.id }),
-            });
+            const response = await apiFetch('/api/auth/account', { method: 'DELETE' });
 
             const data = await response.json();
 
@@ -205,7 +189,7 @@ export function ProfileSettings() {
 
                 return true;
             } else {
-                showToast(data.error || "Failed to delete account", "error");
+                showToast(getErrorMessage(data, "Failed to delete account"), "error");
                 return false;
             }
         } catch (err) {

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Leaf, Lock, CheckCircle, Loader2 } from "lucide-react"
 import { Link } from "react-router"
-import { API_BASE } from '../../utils/api'
+import { apiFetch, getErrorMessage } from '../../utils/api'
 
 export default function ResetPassword() {
     const [error, setError] = useState('')
@@ -54,14 +54,10 @@ export default function ResetPassword() {
         setError('')
 
         try {
-            const res = await fetch(`${API_BASE}/api/auth/reset-password`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ accessToken, password })
-            })
+            const res = await apiFetch('/api/auth/reset-password', { method: 'POST', body: { accessToken, password } })
 
             const data = await res.json()
-            if (!res.ok) throw new Error(data?.error || 'Failed to reset password')
+            if (!res.ok) throw new Error(getErrorMessage(data, 'Failed to reset password'))
 
             setSuccess(true)
         } catch (e) {

@@ -2,8 +2,8 @@ import { Leaf, Menu, LogOut, User, X } from "lucide-react"
 import { Link, useNavigate, useLocation } from "react-router-dom"
 import { useState, useEffect, useRef } from "react"
 import { createPortal } from "react-dom"
-import { useAuth } from '../../contexts/AuthContext'
-import { API_BASE } from '../../utils/api'
+import { useAuth } from '../../contexts/useAuth'
+import { apiFetch } from '../../utils/api'
 
 export default function Header() {
     const [isLog, setIsLog] = useState(false)
@@ -80,12 +80,12 @@ export default function Header() {
 
     async function confirmLogout() {
         try {
-            await fetch(`${API_BASE}/api/auth/logout`, { method: 'POST' })
-
-            logout()
+            await apiFetch('/api/auth/logout', { method: 'POST' })
         } catch (e) {
             console.error('Logout failed:', e.message)
         } finally {
+            // Always log out on this device, even if the server is unreachable
+            logout()
             setLogoutModalOpen(false)
             setMobileMenuOpen(false)
             navigate("/")

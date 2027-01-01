@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Leaf, Mail, ArrowLeft, CheckCircle, Loader2 } from "lucide-react"
 import { Link } from "react-router"
-import { API_BASE } from '../../utils/api'
+import { apiFetch, getErrorMessage } from '../../utils/api'
 
 export default function ForgotPassword() {
     const [error, setError] = useState('')
@@ -16,14 +16,10 @@ export default function ForgotPassword() {
         setError('')
 
         try {
-            const res = await fetch(`${API_BASE}/api/auth/forgot-password`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email })
-            })
+            const res = await apiFetch('/api/auth/forgot-password', { method: 'POST', body: { email } })
 
             const data = await res.json()
-            if (!res.ok) throw new Error(data?.error || 'Failed to send reset email')
+            if (!res.ok) throw new Error(getErrorMessage(data, 'Failed to send reset email'))
 
             setSuccess(true)
         } catch (e) {
@@ -41,7 +37,7 @@ export default function ForgotPassword() {
                 </div>
                 <h2 className="mt-4 text-xl font-semibold">Check your email</h2>
                 <p className="mt-2 text-sm text-gray-600 text-center max-w-xs">
-                    We've sent a password reset link to your email address. Click the link to reset your password.
+                    If an account exists for this email address, we've sent a password reset link to it. Click the link to reset your password.
                 </p>
                 <Link to="/login" className="mt-8 text-sm text-green-600 font-medium hover:underline">
                     Back to login
