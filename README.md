@@ -8,26 +8,13 @@ PlantAid uses AI to identify plant diseases from leaf images and provides treatm
 
 The live demo was retired after the course. See the [screenshots](#-screenshots), or [run it yourself](#-docker).
 
-## 📑 Table of Contents
-
-- [Key Features](#-key-features)
-- [Screenshots](#-screenshots)
-- [Tech Stack](#️-tech-stack)
-- [Project Structure](#-project-structure)
-- [Docker](#-docker)
-- [Local Development](#-local-development)
-- [Security](#-security)
-- [Team](#-team)
-- [Course Information](#-course-information)
-- [Acknowledgments](#-acknowledgments)
-
 ## ✨ Key Features
 
 | Feature | Description |
 |---------|-------------|
 | 🔐 **Authentication** | User registration, login, password recovery with email reset |
 | 📸 **AI Detection** | Powered by Google Gemma 3 27B vision model via Hugging Face |
-| 🎯 **Smart Analysis** | Disease identification, confidence scores, severity rating (Low/Medium/High) |
+| 🎯 **Smart Analysis** | Disease identification with model-estimated confidence scores and severity ratings (Low/Medium/High) |
 | 💊 **Treatment** | AI-generated actionable treatment recommendations (3-4 steps) |
 | 📊 **Dashboard** | Diagnosis history with filtering (All/Diseased/Healthy/No-Leaf) |
 | 📱 **Responsive** | Optimized for desktop, tablet, and mobile devices |
@@ -54,25 +41,9 @@ The live demo was retired after the course. See the [screenshots](#-screenshots)
 
 ## 📁 Project Structure
 
-```
-plantaid/
-├── client/                 # React frontend (Vite)
-│   ├── src/
-│   │   ├── components/     # Reusable UI components
-│   │   ├── contexts/       # React Context (Auth)
-│   │   ├── pages/          # Route pages
-│   │   └── utils/          # Helper functions
-│   └── Dockerfile
-├── server/                 # Express backend
-│   ├── controllers/        # Route handlers
-│   ├── middleware/         # Access token check
-│   ├── models/             # Database operations
-│   ├── routes/             # API routes
-│   ├── services/           # AI integration
-│   ├── test/               # API tests (fake Supabase, no credentials needed)
-│   └── Dockerfile
-└── docker-compose.yml
-```
+- `client/` — React + Vite SPA (`components/`, `contexts/`, `pages/`, `utils/`) and `Dockerfile`
+- `server/` — Express API (`controllers/`, `middleware/`, `models/`, `routes/`, `services/`, `test/`) and `Dockerfile`
+- `docker-compose.yml` — Runs both services together (`client` on `:3001`, `server` on `:3000`)
 
 ## 🐳 Docker
 
@@ -145,10 +116,10 @@ The server uses the Supabase service key, which bypasses Row Level Security. For
 
 ## 👥 Team
 
-| Name | Student ID | Role |
-|------|------------|------|
-| Lê Minh Tân ([@onecot](https://github.com/onecot)) | 25560052 | Full-stack Developer |
-| Nguyễn Kim Thư ([@Nqkimthu](https://github.com/Nqkimthu)) | 25560057 | Full-stack Developer |
+| Name | Role |
+|------|------|
+| Lê Minh Tân ([@onecot](https://github.com/onecot)) | Full-stack Developer |
+| Nguyễn Kim Thư ([@Nqkimthu](https://github.com/Nqkimthu)) | Full-stack Developer |
 
 ## 📅 Course Information
 
