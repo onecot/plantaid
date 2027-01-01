@@ -68,11 +68,19 @@ export const signup = async (req, res) => {
 }
 
 /**
+ * Get the current user
+ * GET /api/auth/me
+ */
+export const getCurrentUser = (req, res) => {
+    res.json({ user: req.user })
+}
+
+/**
  * Logout the current user
  * POST /api/auth/logout
  */
 export const logout = async (req, res) => {
-    const { error } = await User.signOut()
+    const { error } = await User.signOut(req.accessToken)
 
     if (error) {
         return res.status(400).json({ error: error.message })
@@ -93,22 +101,10 @@ export const forgotPassword = async (req, res) => {
     }
 
     try {
-        // Check if user exists
-        const { exists, error: lookupError } = await User.findByEmail(email)
-
-        if (lookupError) {
-            console.error('User lookup error:', lookupError)
-            return res.status(500).json({ error: 'Failed to verify email. Please try again.' })
-        }
-
-        if (!exists) {
-            return res.status(404).json({ error: 'No account found with this email address.' })
-        }
-
-        // Determine redirect URL based on environment
-        const redirectUrl = process.env.NODE_ENV === 'production'
-            ? 'https://plantaid.live/reset-password'
-            : 'http://localhost:5173/reset-password'
+        // The response is the same whether or not the account exists, so this
+        // endpoint cannot be used to find out who has an account.
+        const clientUrl = (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/+$/, '')
+        const redirectUrl = `${clientUrl}/reset-password`
 
         const { error } = await User.resetPasswordForEmail(email, redirectUrl)
 
@@ -117,7 +113,7 @@ export const forgotPassword = async (req, res) => {
             return res.status(500).json({ error: 'Failed to send reset email. Please try again.' })
         }
 
-        res.json({ message: 'Password reset email sent successfully' })
+        res.json({ message: 'If an account exists for this email, a reset link has been sent' })
     } catch (err) {
         console.error('Forgot password error:', err)
         res.status(500).json({ error: 'Failed to send reset email. Please try again.' })
@@ -140,24 +136,19 @@ export const resetPassword = async (req, res) => {
     }
 
     try {
-        // Set the session using the access token from the email link
-        const { error: sessionError } = await User.setSession(accessToken)
+        // The access token from the email link proves who the user is
+        const { data, error: tokenError } = await User.findByToken(accessToken)
 
-        if (sessionError) {
-            console.error('Session error:', sessionError)
+        if (tokenError || !data?.user) {
             return res.status(400).json({ error: 'Invalid or expired reset link. Please request a new one.' })
         }
 
-        // Update the password
-        const { error: updateError } = await User.updatePassword(password)
+        const { error: updateError } = await User.setPassword(data.user.id, password)
 
         if (updateError) {
             console.error('Password update error:', updateError)
             return res.status(400).json({ error: updateError.message || 'Failed to reset password' })
         }
-
-        // Sign out after password reset
-        await User.signOut()
 
         res.json({ message: 'Password reset successfully' })
     } catch (err) {
@@ -171,18 +162,14 @@ export const resetPassword = async (req, res) => {
  * PUT /api/auth/profile
  */
 export const updateProfile = async (req, res) => {
-    const { userId, displayName } = req.body
-
-    if (!userId) {
-        return res.status(400).json({ error: 'User ID is required' })
-    }
+    const { displayName } = req.body
 
     if (!displayName || !displayName.trim()) {
         return res.status(400).json({ error: 'Display name is required' })
     }
 
     try {
-        const { data, error } = await User.updateProfile(userId, {
+        const { data, error } = await User.updateProfile(req.user.id, {
             display_name: displayName.trim(),
             full_name: displayName.trim(),
         })
@@ -208,11 +195,7 @@ export const updateProfile = async (req, res) => {
  * POST /api/auth/change-password
  */
 export const changePassword = async (req, res) => {
-    const { email, currentPassword, newPassword } = req.body
-
-    if (!email) {
-        return res.status(400).json({ error: 'Email is required' })
-    }
+    const { currentPassword, newPassword } = req.body
 
     if (!currentPassword) {
         return res.status(400).json({ error: 'Current password is required' })
@@ -223,7 +206,7 @@ export const changePassword = async (req, res) => {
     }
 
     try {
-        const { data, error } = await User.changePassword(email, currentPassword, newPassword)
+        const { error } = await User.changePassword(req.user.email, currentPassword, newPassword)
 
         if (error) {
             return res.status(400).json({ error: error.message || 'Failed to change password' })
@@ -241,15 +224,16 @@ export const changePassword = async (req, res) => {
  * DELETE /api/auth/account
  */
 export const deleteAccount = async (req, res) => {
-    const { userId } = req.body
-
-    if (!userId) {
-        return res.status(400).json({ error: 'User ID is required' })
-    }
+    const userId = req.user.id
 
     try {
         // First delete all user's diagnoses
-        await Diagnosis.deleteAllByUserId(userId)
+        const { error: historyError } = await Diagnosis.deleteAllByUserId(userId)
+
+        if (historyError) {
+            console.error('Delete account error:', historyError)
+            return res.status(400).json({ error: historyError.message || 'Failed to delete account' })
+        }
 
         // Then delete the user account
         const { error } = await User.deleteAccount(userId)
@@ -271,11 +255,7 @@ export const deleteAccount = async (req, res) => {
  * DELETE /api/auth/history
  */
 export const deleteHistory = async (req, res) => {
-    const { userId } = req.body
-
-    if (!userId) {
-        return res.status(400).json({ error: 'User ID is required' })
-    }
+    const userId = req.user.id
 
     try {
         const { error } = await Diagnosis.deleteAllByUserId(userId)
@@ -291,4 +271,3 @@ export const deleteHistory = async (req, res) => {
         res.status(500).json({ error: 'Failed to delete history. Please try again.' })
     }
 }
-

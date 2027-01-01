@@ -1,5 +1,32 @@
 import { InferenceClient } from '@huggingface/inference'
 
+const DEFAULT_MODEL = 'google/gemma-3-27b-it:nebius'
+
+/**
+ * Turn the model's text reply into the fields the client needs.
+ * The model sometimes wraps its JSON in a Markdown code block.
+ * @param {string} content - Raw text returned by the model
+ * @throws {SyntaxError} If the reply is not valid JSON
+ */
+export function parseAnalysis(content) {
+    const parsed = JSON.parse(content.replace(/```(?:json)?/g, '').trim())
+    const hasLeaf = parsed.hasLeaf === true
+    const disease = parsed.diagnosis?.disease || 'Unknown'
+
+    return {
+        hasLeaf,
+        message: parsed.message || null,
+        diagnosis: hasLeaf ? {
+            disease,
+            confidence: parsed.diagnosis?.confidence || '0%',
+            severity: disease === 'Healthy' ? 'No severity' : (parsed.diagnosis?.severity || 'Unknown'),
+        } : null,
+        symptoms: parsed.symptoms || [],
+        treatment: parsed.treatment || [],
+        prevention: parsed.prevention || [],
+    }
+}
+
 /**
  * AI Service - handles plant disease analysis using Hugging Face API
  */
@@ -17,7 +44,7 @@ const AIService = {
         const client = new InferenceClient(process.env.HF_TOKEN)
 
         const response = await client.chatCompletion({
-            model: 'google/gemma-3-27b-it:nebius',
+            model: process.env.HF_MODEL || DEFAULT_MODEL,
             messages: [
                 {
                     role: 'user',
@@ -119,35 +146,8 @@ OUTPUT ONLY THE JSON, NO OTHER TEXT.
             max_tokens: 600,
         })
 
-        const aiMessage = response.choices[0].message
-        const cleanContent = aiMessage.content.trim()
-
-        // Parse JSON response from AI
-        let jsonString = cleanContent
-        if (jsonString.includes('```json')) {
-            jsonString = jsonString.replace(/```json\n?/g, '').replace(/```\n?/g, '')
-        } else if (jsonString.includes('```')) {
-            jsonString = jsonString.replace(/```\n?/g, '')
-        }
-
-        const parsedResponse = JSON.parse(jsonString.trim())
-
-        // Structure response based on parsed JSON
-        const hasLeaf = parsedResponse.hasLeaf === true
-        const disease = parsedResponse.diagnosis?.disease || 'Unknown'
-        const severity = disease === 'Healthy' ? 'No severity' : (parsedResponse.diagnosis?.severity || 'Unknown')
-
         return {
-            hasLeaf: hasLeaf,
-            message: parsedResponse.message || null,
-            diagnosis: hasLeaf ? {
-                disease: disease,
-                confidence: parsedResponse.diagnosis?.confidence || '0%',
-                severity: severity,
-            } : null,
-            symptoms: parsedResponse.symptoms || [],
-            treatment: parsedResponse.treatment || [],
-            prevention: parsedResponse.prevention || [],
+            ...parseAnalysis(response.choices[0].message.content),
             imageAnalyzed: true,
             metadata: {
                 model: response.model,

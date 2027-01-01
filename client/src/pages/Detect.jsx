@@ -2,10 +2,11 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import Header from '../components/layout/Header'
 import Footer from '../components/layout/Footer'
-import Toast, { useToast } from '../components/common/Toast'
+import Toast from '../components/common/Toast'
+import { useToast } from '../components/common/useToast'
 import Button from '../components/common/Button'
 import { Upload, Loader2, ArrowLeft, Save, Trash2, X, AlertTriangle, CheckCircle, AlertCircle, Eye, Stethoscope, ShieldCheck } from 'lucide-react'
-import { API_BASE } from '../utils/api'
+import { apiFetch } from '../utils/api'
 
 export default function Detect() {
     const location = useLocation()
@@ -36,6 +37,7 @@ export default function Detect() {
                 const { imagePreview, result } = JSON.parse(savedState)
                 setImagePreview(imagePreview)
                 setResult(result)
+                base64ImageRef.current = imagePreview // Needed to save after a page refresh
                 setUploadedImage({ name: 'Restored Image' }) // Dummy file object
                 setIsProcessing(false) // Ensure not processing when restoring
                 hasProcessedRef.current = true // Mark as already processed
@@ -55,6 +57,54 @@ export default function Detect() {
         }
     }, [result, imagePreview])
 
+    const handleImageUpload = useCallback(async (imageFile) => {
+        // Prevent duplicate processing
+        if (hasProcessedRef.current) {
+            return
+        }
+
+        setUploadedImage(imageFile)
+
+        // Create preview
+        const reader = new FileReader()
+        reader.onloadend = () => {
+            setImagePreview(reader.result)
+        }
+        reader.readAsDataURL(imageFile)
+
+        // Start processing
+        setIsProcessing(true)
+        hasProcessedRef.current = true // Mark as processing
+
+        try {
+            // Upload image to get URL (using base64 for now)
+            const base64Image = await new Promise((resolve) => {
+                const reader = new FileReader()
+                reader.onloadend = () => resolve(reader.result)
+                reader.readAsDataURL(imageFile)
+            })
+
+            // Call API
+            const response = await apiFetch('/api/diagnose', { method: 'POST', body: { imageUrl: base64Image } })
+
+            const data = await response.json()
+
+            if (data.success) {
+                setResult(data.data)
+                base64ImageRef.current = base64Image // Store for later saving
+            } else {
+                showToast('Error: ' + (data.error?.message || 'Failed to analyze image'), 'error')
+                setResult(null)
+            }
+        } catch (error) {
+            console.error('Error analyzing image:', error)
+            showToast('Failed to analyze image. Please try again.', 'error')
+            setResult(null)
+        } finally {
+            setIsProcessing(false)
+        }
+    }, [showToast])
+
     useEffect(() => {
         // Check if image was passed from Dashboard
         if (location.state?.imageFile && !hasProcessedRef.current) {
@@ -63,7 +113,7 @@ export default function Detect() {
             hasProcessedRef.current = false // Reset processing flag
             handleImageUpload(location.state.imageFile)
         }
-    }, [location.state])
+    }, [location.state, handleImageUpload])
 
     // Clear state when navigating away from Detect page
     useEffect(() => {
@@ -119,60 +169,6 @@ export default function Detect() {
         fileInputRef.current?.click()
     }
 
-    async function handleImageUpload(imageFile) {
-        // Prevent duplicate processing
-        if (hasProcessedRef.current) {
-            return
-        }
-
-        setUploadedImage(imageFile)
-
-        // Create preview
-        const reader = new FileReader()
-        reader.onloadend = () => {
-            setImagePreview(reader.result)
-        }
-        reader.readAsDataURL(imageFile)
-
-        // Start processing
-        setIsProcessing(true)
-        hasProcessedRef.current = true // Mark as processing
-
-        try {
-            // Upload image to get URL (using base64 for now)
-            const base64Image = await new Promise((resolve) => {
-                const reader = new FileReader()
-                reader.onloadend = () => resolve(reader.result)
-                reader.readAsDataURL(imageFile)
-            })
-
-            // Call API
-            const response = await fetch(`${API_BASE}/api/diagnose`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ imageUrl: base64Image })
-            })
-
-            const data = await response.json()
-
-            if (data.success) {
-                setResult(data.data)
-                base64ImageRef.current = base64Image // Store for later saving
-            } else {
-                showToast('Error: ' + (data.error?.message || 'Failed to analyze image'), 'error')
-                setResult(null)
-            }
-        } catch (error) {
-            console.error('Error analyzing image:', error)
-            showToast('Failed to analyze image. Please try again.', 'error')
-            setResult(null)
-        } finally {
-            setIsProcessing(false)
-        }
-    }
-
     function handleNewDetection() {
         setUploadedImage(null)
         setImagePreview(null)
@@ -195,17 +191,9 @@ export default function Detect() {
 
         setIsSaving(true)
         try {
-            const user = JSON.parse(localStorage.getItem('user'))
-            if (!user?.id) {
-                showToast('Please log in to save diagnosis', 'warning')
-                return
-            }
-
-            const saveResponse = await fetch(`${API_BASE}/api/diagnose/save`, {
+            const saveResponse = await apiFetch('/api/diagnose/save', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    userId: user.id,
+                body: {
                     imageUrl: base64ImageRef.current,
                     diagnosis: result.diagnosis,
                     symptoms: result.symptoms,
@@ -215,7 +203,7 @@ export default function Detect() {
                     message: result.message,
                     metadata: result.metadata,
                     note: note,
-                })
+                }
             })
 
             const saveData = await saveResponse.json()

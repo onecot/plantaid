@@ -1,12 +1,6 @@
-import { createContext, useContext, useState, useEffect } from 'react'
-import { createClient } from '@supabase/supabase-js'
-
-const AuthContext = createContext({})
-
-// Create Supabase client ONCE outside component to prevent multiple instances
-const supabaseUrl = 'https://zoutdkuoqlmlwoyutdhy.supabase.co'
-const supabaseKey = import.meta.env.VITE_SUPABASE_KEY
-const supabase = createClient(supabaseUrl, supabaseKey)
+import { useState, useEffect } from 'react'
+import { apiFetch } from '../utils/api'
+import { AuthContext } from './useAuth'
 
 export function AuthProvider({ children }) {
 	const [user, setUser] = useState(null)
@@ -15,46 +9,57 @@ export function AuthProvider({ children }) {
 	const [sessionExpired, setSessionExpired] = useState(false)
 
 
+	const logout = () => {
+		setUser(null)
+		setSession(null)
+		setSessionExpired(false)
+		localStorage.removeItem('user')
+		localStorage.removeItem('session')
+	}
+
+	// Restore the saved session on page load
 	useEffect(() => {
 		let cancelled = false
+
+		function expireSession() {
+			logout()
+			setSessionExpired(true)
+		}
+
 		async function init() {
 			const storedUser = localStorage.getItem('user')
 			const storedSession = localStorage.getItem('session')
 			if (storedUser && storedSession) {
 				try {
+					const parsedUser = JSON.parse(storedUser)
 					const parsedSession = JSON.parse(storedSession)
-
-					// Check if session has expired
 					const expiresAt = parsedSession?.expires_at
-					if (expiresAt && new Date(expiresAt * 1000) < new Date()) {
-						// Session expired
-						setSessionExpired(true)
+
+					if (!parsedSession?.access_token) {
 						logout()
-						if (!cancelled) setLoading(false)
-						return
-					}
+					} else if (expiresAt && expiresAt * 1000 < Date.now()) {
+						expireSession()
+					} else {
+						setSession(parsedSession)
+						setUser(parsedUser)
 
-					setSession(parsedSession)
-					setUser(JSON.parse(storedUser))
-
-					// Fetch fresh user profile from Supabase using access token
-					if (parsedSession?.access_token) {
+						// Get the latest profile and check that the token still works
 						try {
-							const { data, error } = await supabase.auth.getUser(parsedSession.access_token)
-							if (!cancelled && data?.user && !error) {
+							const response = await apiFetch('/api/auth/me')
+							if (cancelled) return
+							if (response.ok) {
+								const data = await response.json()
 								setUser(data.user)
 								localStorage.setItem('user', JSON.stringify(data.user))
-							} else if (error) {
-								// Session expired or invalid - clear stored data and notify user
-								setSessionExpired(true)
-								logout()
+							} else if (response.status === 401) {
+								expireSession()
 							}
 						} catch (err) {
-							// Network or other error - keep existing session
+							// Network error - keep existing session
 							console.error('Failed to refresh user session:', err)
 						}
 					}
-				} catch (parseError) {
+				} catch {
 					// Invalid stored data - clear it
 					logout()
 				}
@@ -71,14 +76,6 @@ export function AuthProvider({ children }) {
 		setSessionExpired(false)
 		localStorage.setItem('user', JSON.stringify(userData))
 		localStorage.setItem('session', JSON.stringify(sessionData))
-	}
-
-	const logout = () => {
-		setUser(null)
-		setSession(null)
-		setSessionExpired(false)
-		localStorage.removeItem('user')
-		localStorage.removeItem('session')
 	}
 
 	const clearExpiredNotification = () => {
@@ -104,5 +101,3 @@ export function AuthProvider({ children }) {
 		</AuthContext.Provider>
 	)
 }
-
-export const useAuth = () => useContext(AuthContext)

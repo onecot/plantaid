@@ -1,9 +1,14 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { AlertTriangle, X } from "lucide-react";
 import Button from "../common/Button";
 
 export function DeleteAccountModal({ show, onClose, onConfirm }) {
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
+
+  const handleClose = useCallback(() => {
+    setDeleteConfirmText("");
+    onClose();
+  }, [onClose]);
 
   // Handle Escape key to close
   useEffect(() => {
@@ -20,20 +25,15 @@ export function DeleteAccountModal({ show, onClose, onConfirm }) {
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [show]);
+  }, [show, handleClose]);
 
   if (!show) return null;
 
-  const handleConfirm = () => {
-    const success = onConfirm(deleteConfirmText);
+  const handleConfirm = async () => {
+    const success = await onConfirm(deleteConfirmText);
     if (success !== false) {
       setDeleteConfirmText("");
     }
-  };
-
-  const handleClose = () => {
-    setDeleteConfirmText("");
-    onClose();
   };
 
   return (

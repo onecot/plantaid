@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { X, CheckCircle, AlertCircle, AlertTriangle, Info } from 'lucide-react'
 
 const TOAST_TYPES = {
@@ -59,19 +59,4 @@ export default function Toast({ message, type = 'info', onClose, duration = 4000
             </div>
         </div>
     )
-}
-
-// Custom hook for managing toast state
-export function useToast() {
-    const [toast, setToast] = useState(null)
-
-    const showToast = (message, type = 'info') => {
-        setToast({ message, type })
-    }
-
-    const hideToast = () => {
-        setToast(null)
-    }
-
-    return { toast, showToast, hideToast }
 }

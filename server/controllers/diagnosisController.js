@@ -72,17 +72,10 @@ export const diagnose = async (req, res) => {
  */
 export const saveDiagnosis = async (req, res) => {
     try {
-        const { userId, imageUrl, diagnosis, symptoms, treatment, prevention, hasLeaf, message, metadata, note } = req.body
-
-        if (!userId) {
-            return res.status(400).json({
-                success: false,
-                error: { message: 'User ID is required', code: 'MISSING_USER_ID' },
-            })
-        }
+        const { imageUrl, diagnosis, symptoms, treatment, prevention, hasLeaf, message, metadata, note } = req.body
 
         const { data, error } = await Diagnosis.create({
-            userId,
+            userId: req.user.id,
             imageUrl,
             hasLeaf,
             message,
@@ -121,14 +114,13 @@ export const saveDiagnosis = async (req, res) => {
 
 /**
  * Get user's diagnosis history
- * GET /api/diagnoses/:userId
+ * GET /api/diagnoses
  */
 export const getUserDiagnoses = async (req, res) => {
     try {
-        const { userId } = req.params
         const { filter } = req.query
 
-        const { data, error } = await Diagnosis.findByUserId(userId, filter)
+        const { data, error } = await Diagnosis.findByUserId(req.user.id, filter)
 
         if (error) {
             console.error('Supabase error:', error)
@@ -162,14 +154,7 @@ export const getUserDiagnoses = async (req, res) => {
 export const updateDiagnosis = async (req, res) => {
     try {
         const { diagnosisId } = req.params
-        const { userId, symptoms, treatment, prevention, note } = req.body
-
-        if (!userId) {
-            return res.status(400).json({
-                success: false,
-                error: { message: 'User ID is required', code: 'MISSING_USER_ID' },
-            })
-        }
+        const { symptoms, treatment, prevention, note } = req.body
 
         // Build updates object with only provided fields
         const updates = {}
@@ -185,7 +170,7 @@ export const updateDiagnosis = async (req, res) => {
             })
         }
 
-        const { data, error } = await Diagnosis.updateById(diagnosisId, userId, updates)
+        const { data, error } = await Diagnosis.updateById(diagnosisId, req.user.id, updates)
 
         if (error) {
             console.error('Supabase error:', error)
@@ -227,16 +212,8 @@ export const updateDiagnosis = async (req, res) => {
 export const deleteDiagnosis = async (req, res) => {
     try {
         const { diagnosisId } = req.params
-        const { userId } = req.body
 
-        if (!userId) {
-            return res.status(400).json({
-                success: false,
-                error: { message: 'User ID is required', code: 'MISSING_USER_ID' },
-            })
-        }
-
-        const { data, error } = await Diagnosis.deleteById(diagnosisId, userId)
+        const { data, error } = await Diagnosis.deleteById(diagnosisId, req.user.id)
 
         if (error) {
             console.error('Supabase error:', error)
