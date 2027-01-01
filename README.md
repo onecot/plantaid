@@ -104,7 +104,8 @@ The backend uses the Supabase service key (which bypasses Row Level Security), s
 ## Course & Team
 
 - **Course:** CSBU103 — Website Design and Development (BCU × UIT · Term 1)
-- **Lecturers:** Dang Le Bao Chuong, Van Thien Luan
+- **Lecturer:** MSc. Dang Le Bao Chuong
+- **Teaching Assistant:** MSc. Van Thien Luan
 - **Team:**
   - Le Minh Tan — [@onecot](https://github.com/onecot)
   - Nguyen Kim Thu — [@Nqkimthu](https://github.com/Nqkimthu)
