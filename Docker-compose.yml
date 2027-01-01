@@ -1,20 +1,18 @@
-# docker-compose.yml (in root plantaid/ folder)
-
 services:
-  # Backend API
+  # Express API
   server:
     build: ./server
     ports:
       - "3000:3000"
     env_file:
       - ./server/.env
-    restart: always
+    restart: unless-stopped
 
-  # Frontend
+  # React app served by Nginx, which forwards /api to the server
   client:
     build: ./client
     ports:
       - "3001:80"
     depends_on:
       - server
-    restart: always
+    restart: unless-stopped
